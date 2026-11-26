@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sessão · Área da equipa · O meu tempo</title>
+  <link rel="stylesheet" href="equipa.css">
+</head>
+<!-- Página da EQUIPA para um participante: o que fez no jogo (a observação do facilitador e a ficha do profissional são em papel). -->
+<body class="team">
+  <main class="team-wrap">
+    <div class="team-top">
+      <a class="btn no-print" href="equipa.html">← Todas as sessões</a>
+      <div class="team-nav">
+        <button class="btn" type="button" onclick="window.print()">🖨 Imprimir</button>
+      </div>
+    </div>
+    <div id="page"></div>
+  </main>
+  <script src="config.js"></script>
+  <script src="dados.js"></script>
+  <script src="ver.js"></script>
+  <script>
+  (() => {
+    const V = window.OMTVer, esc = V.esc;
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id') || '';
+    const imported = (() => { try { return JSON.parse(sessionStorage.getItem('oMeuTempo.imported') || '[]'); } catch { return []; } })();
+    const local = () => OMT.read().find(r => r.sessionId === id);
+    let r = local(); const isImported = !r;
+    if (!r) r = imported.find(x => x.sessionId === id);
+    const page = document.getElementById('page');
+    if (!r) { page.innerHTML = '<p class="banner warn">Esta sessão não existe neste computador.</p>'; return; }
+
+    const draw = () => {
+      const [st, cls] = OMT.statusOf(r);
+      const s = r.setup || {};
+      page.innerHTML = `
+        <h1 style="margin:6px 0 2px;font-size:clamp(28px,4vw,40px)">${esc(r.participantCode || 'Sem código')}</h1>
+        <div class="who">
+          <span><span class="status ${cls}">${esc(st)}</span></span>
+          <span>Data: <b>${esc(V.fmt(r.startedAt))}</b></span>
+          ${s.group ? `<span>Grupo: <b>${esc(s.group)}</b></span>` : ''}
+          ${s.facilitator ? `<span>Facilitador/a: <b>${esc(s.facilitator)}</b></span>` : ''}
+          ${s.place ? `<span>Local: <b>${esc(s.place)}</b></span>` : ''}
+          ${OMT.sendingOn() && !isImported ? `<span>${OMT.isSent(r) ? '✔ No Google Sheets' : '⚠ Por enviar'}</span>` : ''}
+        </div>
+        ${isImported ? '<p class="banner warn">Aberta a partir de um ficheiro (só para ver).</p>' : ''}
+
+        <section class="panel" id="o-que-fez">
+          <h2>O que a pessoa fez</h2>
+          ${r.assent?.answer === 'não' ? '<p class="banner warn">Escolheu "Agora não": não quis participar.</p>' : ''}
+          ${r.stoppedAt ? `<p class="banner warn">Parou o jogo em: ${esc(r.stoppedAt.screen)}.</p>` : ''}
+          <h3>O dia (planear e quanto tempo demora)</h3>
+          ${V.dayMarkup(r)}
+          <h3>Ficou sem tempo (imprevisto)</h3>
+          ${V.monitoringMarkup(r)}
+          <h3>Conversa com o Alex</h3>
+          ${V.alexMarkup(r)}
+          <h3>Ferramentas e aparelhos</h3>
+          ${V.toolsMarkup(r)}
+          ${(r.pauses || []).length ? `<p class="note">Pausas: ${r.pauses.map(p => `${esc(p.screen)} (${Math.round(p.seconds / 60) || '<1'} min)`).join(', ')}</p>` : ''}
+        </section>
+
+        ${isImported ? '' : `<p class="no-print" style="margin-top:24px"><button class="btn danger" id="del" type="button">Apagar esta sessão deste computador</button> <span class="note">Carrega duas vezes. Se já foi enviada, apaga também as linhas no Google Sheets.</span></p>`}`;
+    };
+    draw();
+    if (isImported) return;
+
+    let armed = false;
+    page.addEventListener('click', e => {
+      if (e.target.id !== 'del') return;
+      if (!armed) { armed = true; e.target.classList.add('armed'); e.target.textContent = 'Confirmar: apagar'; return; }
+      OMT.write(OMT.read().filter(x => x.sessionId !== id)); location.href = 'equipa.html';
+    });
+  })();
+  </script>
+</body>
+</html>

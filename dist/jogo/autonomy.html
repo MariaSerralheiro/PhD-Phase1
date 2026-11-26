@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomia · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <link rel="stylesheet" href="jogo-v2.css">
+  <script src="jogo.js" defer></script>
+</head>
+<body class="v2" data-page="theme" data-theme="autonomy">
+  <main class="game-page">
+  <div class="theme-layout conversation-layout">
+    <section class="planner-panel theme-content conversation-content">
+      <section class="friend-intro" id="friendIntro">
+        <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">👋</span> Olá, eu sou Alex.</p><p><span class="emo" aria-hidden="true">💬</span> Gosto de conversar sobre o meu dia.</p><p>Também quero saber como é o teu.</p><p>Vamos conversar?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a apresentação"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+      </section>
+      <p class="conversation-progress" id="themeProgress" aria-live="polite" hidden>1 de 9</p>
+      <div class="conversation-items">
+        <section class="conversation-panel" data-conversation-step="0" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/entretenimento.png" alt=""><p><span class="emo" aria-hidden="true">🍽️</span> Hoje, depois do almoço, escolhi o que queria fazer.</p><p>E tu, também podes escolher uma atividade?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="usual">
+            <button type="button" class="answer-choice" data-answer="Também sinto isso" aria-pressed="false">Sim</button>
+            <button type="button" class="answer-choice" data-answer="Não sinto isso" aria-pressed="false">Não</button>
+            <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <section class="conversation-panel" data-conversation-step="1" hidden>
+          <!-- Frase com dificuldade (sentido negativo): "Sim" = necessidade menos satisfeita. -->
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/vestir.png" alt=""><p><span class="emo" aria-hidden="true">👕</span> Hoje não pude escolher a hora de me vestir.</p><p><span class="emo" aria-hidden="true">🧑</span> Alguém escolheu por mim.</p><p>E contigo, isso também acontece?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="notChoosingTime" data-keying="negativo">
+            <button type="button" class="answer-choice" data-answer="Sim" aria-pressed="false">Sim</button>
+            <button type="button" class="answer-choice" data-answer="Não" aria-pressed="false">Não</button>
+            <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <section class="conversation-panel" data-conversation-step="2" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/actividades.png" alt=""><p><span class="emo" aria-hidden="true">✨</span> Há outras coisas no meu dia que gostava de poder escolher.</p><p>E tu, também gostavas de escolher mais coisas?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="preferred">
+            <button type="button" class="answer-choice" data-answer="Também gostava" aria-pressed="false">Sim</button>
+            <button type="button" class="answer-choice" data-answer="Não gostava" aria-pressed="false">Não</button>
+            <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+      </div>
+      <div class="conversation-answer-dock" id="conversationAnswerDock" hidden>
+        <div class="answer-grid" id="conversationAnswers" role="group" aria-label="Escolhe uma resposta"></div>
+      </div>
+      <div class="theme-actions"><button id="back" class="text-button" type="button">← Voltar</button><button id="continue" class="game-button" type="button">Vamos!</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

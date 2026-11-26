@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uma mudança no dia · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <link rel="stylesheet" href="jogo-v2.css">
+  <script src="jogo.js" defer></script>
+</head>
+<body data-page="monitoring" class="v2">
+  <main class="v2-page mon-page">
+    <div class="v2-top">
+      <p id="monitoringScenarioCount" class="v2-step" aria-live="polite"></p>
+      <button id="monitoringSpeak" class="v2-speak" type="button" aria-label="Ouvir"><span aria-hidden="true">🔊</span> Ouvir</button>
+    </div>
+
+    <section class="mon-story" id="monitoringStory" aria-label="Atividade atual e próxima atividade">
+      <div class="mon-card mon-now">
+        <span class="mon-badge" aria-hidden="true">
+          <!-- ampulheta vazia -->
+          <svg viewBox="0 0 48 48"><path d="M13 6h22M13 42h22" stroke="#1d3566" stroke-width="4" stroke-linecap="round"/><path d="M15 6c0 10 9 13 9 18s-9 8-9 18h18c0-10-9-13-9-18s9-8 9-18z" fill="#fff" stroke="#1d3566" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 40c1-5 5-7 6-8 1 1 5 3 6 8z" fill="#efb247"/></svg>
+        </span>
+        <h2>Ficaste sem tempo para</h2>
+        <div id="monitoringActivity" class="mon-activity" aria-live="polite"><span>—</span></div>
+      </div>
+      <div class="mon-arrow" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 24h28M26 13l11 11-11 11" fill="none" stroke="#9b86c9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="mon-card mon-next">
+        <h2>A próxima atividade é</h2>
+        <div id="monitoringScenarioPrompt" class="mon-activity" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <h1 id="monitoringTitle" class="mon-question">O que queres fazer?</h1>
+
+    <!-- Situações de reserva: só aparecem se a pessoa puser menos de 3 atividades no horário. data-schedule-activity tem de corresponder a data-activity em horario.html. -->
+    <div id="monitoringScenarios" hidden>
+      <div data-monitoring-scenario="bath" data-schedule-activity="limpar"><img src="../img/limpar.png" alt=""><span>Limpar a casa</span></div>
+      <div data-monitoring-scenario="backpack" data-schedule-activity="mochila"><img src="../img/arrumar.png" alt=""><span>Preparar mochila</span></div>
+      <div data-monitoring-scenario="fun" data-schedule-activity="divertir"><img src="../img/entretenimento.png" alt=""><span>Atividade divertida</span></div>
+    </div>
+
+    <div class="mon-choices" id="monitoringChoices" role="group" aria-label="O que queres fazer nesta situação?">
+      <!-- Mantém data-monitoring-choice; podes editar o texto dentro do último <span>. -->
+      <button class="mon-choice" type="button" data-monitoring-choice="continue" aria-pressed="false">
+        <span class="mon-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="20" fill="#fff" stroke="#1d3566" stroke-width="4"/><path d="M27 8h10M32 8v8" stroke="#1d3566" stroke-width="4" stroke-linecap="round"/><path d="M32 36V24" stroke="#1d3566" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="11" fill="#efb247"/><path d="M50 44v12M44 50h12" stroke="#1d3566" stroke-width="3.5" stroke-linecap="round"/></svg></span>
+        <span>Continuo</span>
+      </button>
+      <button class="mon-choice" type="button" data-monitoring-choice="next" aria-pressed="false">
+        <span class="mon-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="36" y="14" width="22" height="36" rx="6" fill="#d7eee0" stroke="#1d3566" stroke-width="4"/><path d="M6 32h24M20 21l11 11-11 11" fill="none" stroke="#1d3566" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Passo à próxima</span>
+      </button>
+      <button class="mon-choice" type="button" data-monitoring-choice="later" aria-pressed="false">
+        <span class="mon-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="34" cy="34" r="20" fill="#fff" stroke="#1d3566" stroke-width="4"/><path d="M34 22v12l8 6" fill="none" stroke="#1d3566" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 20c3-7 9-12 16-14" fill="none" stroke="#9b86c9" stroke-width="4" stroke-linecap="round"/><path d="M5 12l3 9 9-3" fill="none" stroke="#9b86c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Faço mais tarde</span>
+      </button>
+      <button class="mon-choice" type="button" data-monitoring-choice="help" aria-pressed="false">
+        <span class="mon-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M34 36 46 16" stroke="#1d3566" stroke-width="10" stroke-linecap="round"/><path d="M34 36 46 16" stroke="#3aa99d" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="12" r="6" fill="#eab68c" stroke="#1d3566" stroke-width="3"/><path d="M10 60V42c0-7 5-12 12-12h6c7 0 12 5 12 12v18" fill="#3aa99d" stroke="#1d3566" stroke-width="3.5" stroke-linejoin="round"/><circle cx="25" cy="18" r="9" fill="#eab68c" stroke="#1d3566" stroke-width="3.5"/></svg></span>
+        <span>Peço ajuda</span>
+      </button>
+    </div>
+
+    <div id="monitoringConsequence" class="mon-consequence" aria-live="polite" hidden></div>
+
+    <div class="v2-actions">
+      <button id="backToDay" class="v2-back" type="button">← Voltar</button>
+      <button id="continueMonitoring" class="v2-next" type="button" disabled>Continuar →</button>
+    </div>
+  </main>
+</body>
+</html>

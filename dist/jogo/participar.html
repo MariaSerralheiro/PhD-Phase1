@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queres participar? · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <link rel="stylesheet" href="jogo-v2.css">
+  <script src="config.js"></script>
+  <script src="dados.js"></script>
+  <script src="jogo.js" defer></script>
+</head>
+<!-- Assentimento do participante (fácil de ler). "Agora não" termina a sessão sem mais perguntas. -->
+<body class="v2" data-page="assent">
+  <main class="v2-page assent-page">
+    <section id="assentAsk" class="assent-card">
+      <img class="assent-pic" src="../img/actividades.png" alt="">
+      <div class="assent-text">
+        <p><span class="emo" aria-hidden="true">🗓️</span> Vamos jogar e falar sobre o teu dia.</p>
+        <p><span class="emo" aria-hidden="true">🙂</span> Não há respostas certas ou erradas.</p>
+        <p><span class="emo" aria-hidden="true">✋</span> Podes parar quando quiseres.</p>
+        <p class="assent-q">Queres participar?</p>
+        <button id="assentSpeak" class="v2-speak" type="button"><span aria-hidden="true">🔊</span> Ouvir</button>
+      </div>
+    </section>
+    <div id="assentChoices" class="assent-choices">
+      <button type="button" class="assent-choice" data-assent="sim"><span class="answer-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#d9f1e3"/><path d="M14 25l7 7 14-15" fill="none" stroke="#2f8a57" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sim, quero</button>
+      <button type="button" class="assent-choice" data-assent="não"><span class="answer-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ece6f7"/><path d="M16 24h16" stroke="#5a4a8a" stroke-width="5" stroke-linecap="round"/></svg></span>Agora não</button>
+    </div>
+    <section id="assentNo" class="assent-card assent-no" hidden>
+      <img class="assent-pic" src="../img/amigo.svg" alt="">
+      <div class="assent-text"><p class="assent-q">Está bem. Obrigado! <span aria-hidden="true">💛</span></p><p>Podes voltar outro dia, se quiseres.</p></div>
+    </section>
+    <p id="assentTeam" class="team-link" hidden><a href="equipa.html">Área da equipa</a></p>
+  </main>
+</body>
+</html>

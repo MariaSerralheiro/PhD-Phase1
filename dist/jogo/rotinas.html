@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Rotinas de todos · O meu tempo</title>
+  <link rel="stylesheet" href="equipa.css">
+</head>
+<!-- Para a EQUIPA: os dias de todos os participantes lado a lado. Pode abrir os dados deste computador ou um ficheiro
+     (JSON exportado na Área da equipa, ou CSV da folha "sessoes" do Google Sheets: Ficheiro → Transferir → CSV). -->
+<body class="team">
+  <main class="team-wrap">
+    <div class="team-top">
+      <h1>Rotinas de todos</h1>
+      <div class="team-nav">
+        <a class="btn" href="equipa.html">← Área da equipa</a>
+        <button class="btn" type="button" onclick="window.print()">🖨 Imprimir</button>
+      </div>
+    </div>
+    <div class="filters no-print">
+      <span><b>Dados:</b></span>
+      <button class="btn" id="useLocal" type="button">Deste computador</button>
+      <label class="btn">📂 Abrir ficheiro (JSON ou CSV "sessoes")<input id="file" type="file" accept=".json,.csv,text/csv,application/json" hidden></label>
+      <span id="source" class="note"></span>
+    </div>
+    <div class="filters no-print">
+      <label>Grupo <select id="group"><option value="">Todos</option></select></label>
+      <label><input type="checkbox" id="onlyDone" checked> Só sessões com horário</label>
+    </div>
+    <p id="error" class="banner warn" hidden></p>
+    <div id="list" class="routine-list"></div>
+  </main>
+  <script src="config.js"></script>
+  <script src="dados.js"></script>
+  <script src="ver.js"></script>
+  <script>
+  (() => {
+    const V = window.OMTVer, esc = V.esc;
+    let records = [], fromFile = false;
+    const groupSel = document.getElementById('group');
+    const render = () => {
+      const g = groupSel.value, onlyDone = document.getElementById('onlyDone').checked;
+      const list = records
+        .filter(r => r.assent?.answer !== 'não')
+        .filter(r => !g || (r.setup?.group || '') === g)
+        .filter(r => !onlyDone || (r.schedule || []).some(i => i.kind === 'activity'))
+        .sort((a, b) => String(a.participantCode || '').localeCompare(String(b.participantCode || ''), 'pt', { numeric:true }));
+      document.getElementById('list').innerHTML = list.length ? list.map(r => `
+        <article class="routine">
+          <div class="routine-who"><b>${esc(r.participantCode || 'Sem código')}</b>
+            <span class="note">${esc(V.fmt(r.startedAt))}</span>
+            ${r.setup?.group ? `<span class="tag">${esc(r.setup.group)}</span>` : ''}
+            <span><span class="status ${OMT.statusOf(r)[1]}">${esc(OMT.statusOf(r)[0])}</span></span>
+            <a class="no-print" href="sessao.html?id=${encodeURIComponent(r.sessionId)}">Ver tudo →</a></div>
+          ${V.dayMarkup(r, true)}
+        </article>`).join('') : '<p class="empty">Não há rotinas para mostrar.</p>';
+    };
+    const load = (recs, label, isFile) => {
+      records = recs; fromFile = isFile;
+      document.getElementById('source').textContent = label;
+      const groups = [...new Set(records.map(r => r.setup?.group).filter(Boolean))].sort();
+      groupSel.innerHTML = '<option value="">Todos</option>' + groups.map(x => `<option>${esc(x)}</option>`).join('');
+      // as sessões vindas de ficheiro ficam disponíveis para "Ver tudo" durante esta visita
+      try { sessionStorage.setItem('oMeuTempo.imported', JSON.stringify(isFile ? records : [])); } catch {}
+      render();
+    };
+    document.getElementById('useLocal').onclick = () => load(OMT.read(), `${OMT.read().length} sessões deste computador`, false);
+    document.getElementById('file').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const err = document.getElementById('error'); err.hidden = true;
+      try { const recs = V.recordsFromFile(await f.text()); load(recs, `${recs.length} sessões do ficheiro "${f.name}"`, true); }
+      catch (x) { err.textContent = 'Não foi possível ler o ficheiro. ' + (x.message || ''); err.hidden = false; }
+      e.target.value = '';
+    };
+    groupSel.onchange = render; document.getElementById('onlyDone').onchange = render;
+    // começa com o ficheiro aberto antes (se houver) ou com os dados deste computador
+    let prev = []; try { prev = JSON.parse(sessionStorage.getItem('oMeuTempo.imported') || '[]'); } catch {}
+    if (prev.length) load(prev, `${prev.length} sessões do último ficheiro aberto`, true); else load(OMT.read(), `${OMT.read().length} sessões deste computador`, false);
+  })();
+  </script>
+</body>
+</html>

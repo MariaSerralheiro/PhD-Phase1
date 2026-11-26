@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Área da equipa · O meu tempo</title>
+  <link rel="stylesheet" href="equipa.css">
+</head>
+<!-- Área da EQUIPA: lista de sessões. Cada sessão abre em sessao.html (o que a pessoa fez). -->
+<body class="team">
+  <main class="team-wrap">
+    <div class="team-top">
+      <h1>Área da equipa</h1>
+      <div class="team-nav">
+        <button id="newSession" class="btn primary" type="button">＋ Nova sessão</button>
+        <a class="btn" href="rotinas.html">👀 Ver rotinas de todos</a>
+      </div>
+    </div>
+    <p class="note" id="storageNote"></p>
+    <div id="status"></div>
+    <div class="team-nav" style="margin-top:8px">
+      <button id="sendNow" class="btn" type="button">↑ Enviar agora para o Google Sheets</button>
+      <button id="exportCsv" class="btn" type="button">⬇ Exportar CSV</button>
+      <button id="exportJson" class="btn" type="button">⬇ Exportar JSON (cópia completa)</button>
+    </div>
+    <div id="cards" class="cards"></div>
+  </main>
+  <script src="config.js"></script>
+  <script src="dados.js"></script>
+  <script src="ver.js"></script>
+  <script>
+  (() => {
+    const V = window.OMTVer, esc = V.esc;
+    const exported = r => r.exportedAt && (!r.updatedAt || r.exportedAt >= r.updatedAt);
+    const render = () => {
+      const records = OMT.read().sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || ''));
+      const on = OMT.sendingOn();
+      document.getElementById('storageNote').innerHTML = on
+        ? 'Os dados são enviados para o <b>Google Sheets</b> da investigação no fim de cada sessão (fica também uma cópia neste computador). Usa só códigos, nunca nomes.'
+        : '<b>Envio para o Google Sheets não configurado</b> (ver <code>config.js</code>): os dados ficam só neste computador, exporta no fim de cada dia. Usa só códigos, nunca nomes.';
+      document.getElementById('sendNow').hidden = !on;
+      const unsent = records.filter(r => on ? !OMT.isSent(r) : !exported(r)).length;
+      document.getElementById('status').innerHTML = !records.length ? '<p class="banner ok">Ainda não há sessões. Carrega em "Nova sessão" para começar.</p>' :
+        (unsent ? `<p class="banner warn">⚠ ${unsent} sessão(ões) ${on ? 'ainda não enviadas — verifica a internet e carrega em "Enviar agora"' : 'com dados por exportar'}.</p>` : `<p class="banner ok">✔ ${on ? 'Todas as sessões estão no Google Sheets.' : 'Todos os dados estão exportados.'}</p>`)
+;
+      document.getElementById('cards').innerHTML = records.map(r => {
+        const [st, cls] = OMT.statusOf(r);
+        const declined = r.assent?.answer === 'não';
+        return `<article class="card">
+          <div class="card-head"><span class="card-code">${esc(r.participantCode || 'Sem código')}</span><span class="card-date">${esc(V.fmt(r.startedAt))}${r.setup?.group ? ' · ' + esc(r.setup.group) : ''}</span></div>
+          <span><span class="status ${cls}">${esc(st)}</span></span>
+          ${declined ? '' : `<ul class="todo">
+            <li>${on ? (OMT.isSent(r) ? '<span class="yes">✔</span> No Google Sheets' : `<span class="no">✗</span> Por enviar${r.sendError ? ' (' + esc(r.sendError) + ')' : ''}`) : (exported(r) ? '<span class="yes">✔</span> Exportado' : '<span class="no">✗</span> Por exportar')}</li>
+          </ul>`}
+          <a class="btn primary" href="sessao.html?id=${encodeURIComponent(r.sessionId)}">Abrir →</a>
+        </article>`;
+      }).join('');
+    };
+
+    const download = (name, text, type) => {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = Object.assign(document.createElement('a'), { href:url, download:name });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    const markExported = () => { const now = new Date().toISOString(); const recs = OMT.read(); recs.forEach(r => r.exportedAt = now); OMT.write(recs); render(); };
+    document.getElementById('exportCsv').onclick = () => { download(`o-meu-tempo_${stamp()}.csv`, OMT.toCsv(OMT.read()), 'text/csv;charset=utf-8'); markExported(); };
+    document.getElementById('exportJson').onclick = () => { download(`o-meu-tempo_${stamp()}.json`, JSON.stringify(OMT.read(), null, 2), 'application/json'); markExported(); };
+    let sending = false;
+    const sendAll = async () => {
+      if (sending || !OMT.sendingOn()) return; sending = true;
+      const b = document.getElementById('sendNow'); b.disabled = true; b.textContent = 'A enviar…';
+      const res = await OMT.sendPending();
+      b.disabled = false; b.textContent = '↑ Enviar agora para o Google Sheets'; sending = false;
+      render();
+      if (res.fail) document.getElementById('status').insertAdjacentHTML('beforeend', `<p class="banner warn">Não foi possível enviar ${res.fail} sessão(ões). Os dados continuam guardados neste computador.</p>`);
+    };
+    document.getElementById('sendNow').onclick = sendAll;
+    document.getElementById('newSession').onclick = () => { try { sessionStorage.removeItem('oMeuTempo.pages.v1'); sessionStorage.removeItem('oMeuTempo.periods.v1'); } catch {} location.href = 'preparar.html'; };
+    render();
+    sendAll();   // ao abrir, envia o que estiver pendente
+  })();
+  </script>
+</body>
+</html>

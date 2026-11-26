@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferramentas · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <link rel="stylesheet" href="jogo-v2.css">
+  <script src="jogo.js" defer></script>
+</head>
+<body class="v2" data-page="theme" data-theme="tools">
+  <main class="game-page">
+  <div class="theme-layout conversation-layout">
+    <section class="planner-panel theme-content conversation-content">
+      <p class="conversation-progress" id="themeProgress" aria-live="polite"></p>
+      <div class="conversation-items">
+        <!-- Ferramentas e aparelhos. Em todas pode escolher-se mais do que uma resposta (data-multi). Não mudes data-answer nem data-group. -->
+        <!-- 1. O que usa agora para organizar o dia -->
+        <section class="conversation-panel" data-conversation-step="0" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/relogio.svg" alt=""><p><span class="emo" aria-hidden="true">⌚</span> Eu uso um relógio para saber as horas.</p><p><span class="emo" aria-hidden="true">🙈</span> Às vezes esqueço-me de olhar para ele.</p><p>E tu, o que usas para organizar o teu dia?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="usual" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Relógio ou telemóvel" aria-pressed="false">Relógio / telemóvel</button>
+            <button type="button" class="answer-choice" data-answer="Horário ou calendário" aria-pressed="false">Horário / calendário</button>
+            <button type="button" class="answer-choice" data-answer="Alarme ou temporizador" aria-pressed="false">Alarme / temporizador</button>
+            <button type="button" class="answer-choice" data-answer="Lista ou imagens" aria-pressed="false">Lista com imagens</button>
+            <button type="button" class="answer-choice" data-answer="Ajuda de alguém" aria-pressed="false">Ajuda de alguém</button>
+            <button type="button" class="answer-choice" data-answer="Nada / não sei" aria-pressed="false">Nada / não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <!-- 2. Aparelhos que tem ou usa -->
+        <section class="conversation-panel" data-conversation-step="1" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/telemovel.svg" alt=""><p><span class="emo" aria-hidden="true">📱</span> Eu tenho um telemóvel.</p><p>E tu, o que tens ou usas?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="devices" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Telemóvel" aria-pressed="false">Telemóvel</button>
+            <button type="button" class="answer-choice" data-answer="Tablet" aria-pressed="false">Tablet</button>
+            <button type="button" class="answer-choice" data-answer="Computador" aria-pressed="false">Computador</button>
+            <button type="button" class="answer-choice" data-answer="Relógio inteligente" aria-pressed="false">Relógio inteligente</button>
+            <button type="button" class="answer-choice" data-answer="Coluna que fala" aria-pressed="false">Coluna que fala</button>
+            <button type="button" class="answer-choice" data-answer="Nenhum" aria-pressed="false">Nenhum</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <!-- 3. Quem decide o que tem no telemóvel/tablet (ex.: se a família deixa pôr aplicações) -->
+        <section class="conversation-panel" data-conversation-step="2" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/familia.svg" alt=""><p><span class="emo" aria-hidden="true">👨‍👩‍👦</span> Os meus pais ajudam-me a pôr coisas no telemóvel.</p><p>E contigo, quem decide o que tens no telemóvel ou tablet?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="deviceControl" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Eu" aria-pressed="false">Eu</button>
+            <button type="button" class="answer-choice" data-answer="A minha família" aria-pressed="false">A minha família</button>
+            <button type="button" class="answer-choice" data-answer="Os técnicos" aria-pressed="false">Os técnicos</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <!-- 4. Onde precisa de mais ajuda com o tempo -->
+        <section class="conversation-panel" data-conversation-step="3" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/casa.svg" alt=""><p><span class="emo" aria-hidden="true">🏠</span> Às vezes atraso-me de manhã em casa.</p><p>E tu, onde precisas de mais ajuda com o tempo?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="helpPlaces" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Em casa" aria-pressed="false">Em casa</button>
+            <button type="button" class="answer-choice" data-answer="No centro" aria-pressed="false">No centro</button>
+            <button type="button" class="answer-choice" data-answer="No trabalho" aria-pressed="false">No trabalho</button>
+            <button type="button" class="answer-choice" data-answer="Na rua / transportes" aria-pressed="false">Na rua / transportes</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <!-- 5. Onde gostaria de ter a futura ferramenta (o Alex como ajudante) -->
+        <section class="conversation-panel" data-conversation-step="4" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/alex-telemovel.svg" alt=""><p><span class="emo" aria-hidden="true">💡</span> Imagina que eu, o Alex, te podia ajudar com o teu dia.</p><p>Onde gostavas de falar comigo?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="futureDevice" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Telemóvel" aria-pressed="false">Telemóvel</button>
+            <button type="button" class="answer-choice" data-answer="Tablet" aria-pressed="false">Tablet</button>
+            <button type="button" class="answer-choice" data-answer="Computador" aria-pressed="false">Computador</button>
+            <button type="button" class="answer-choice" data-answer="Relógio inteligente" aria-pressed="false">Relógio inteligente</button>
+            <button type="button" class="answer-choice" data-answer="Coluna que fala" aria-pressed="false">Coluna que fala</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <!-- 6. Como gostaria de comunicar com a ferramenta (pessoa → IA) -->
+        <section class="conversation-panel" data-conversation-step="5" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/falar.svg" alt=""><p><span class="emo" aria-hidden="true">🗣️</span> Eu gosto de falar.</p><p>E tu, como gostavas de falar comigo?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="talkMode" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="A falar" aria-pressed="false">A falar</button>
+            <button type="button" class="answer-choice" data-answer="A escrever" aria-pressed="false">A escrever</button>
+            <button type="button" class="answer-choice" data-answer="Carregando em imagens" aria-pressed="false">Carregando em imagens</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+      </div>
+      <div class="conversation-answer-dock" id="conversationAnswerDock" hidden>
+        <div class="answer-grid" id="conversationAnswers" role="group" aria-label="Escolhe uma ou mais respostas"></div>
+      </div>
+      <div class="theme-actions"><button id="back" class="text-button" type="button">← Voltar</button><button id="continue" class="game-button" type="button">Continuar →</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

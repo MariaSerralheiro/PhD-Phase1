@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uma mudança no dia · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <script src="jogo.js" defer></script>
+</head>
+<body data-page="monitoring">
+  <header class="game-header">
+    <!-- <span class="game-brand-icon" aria-hidden="true"></span>
+    <div>
+      <p class="game-brand-name">O meu tempo</p>
+      <p class="game-brand-subtitle">Vamos montar o teu dia</p>
+    </div> -->
+    <div>
+      <span class="game-brand-icon" aria-hidden="true"></span>
+    </div>
+  </header>
+  <main class="game-page monitoring-page">
+    <div class="monitoring-layout">
+      <section class="monitoring-panel monitoring-activity-panel" aria-label="Atividade atual e próxima atividade">
+        <p id="monitoringScenarioCount" class="monitoring-selected-label" aria-live="polite"></p>
+        <div class="monitoring-activity-row">
+          <div class="monitoring-current-activity">
+            <h2 id="activityPanelTitle"><span id="monitoringAlertIcon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M20.7 6.8 3.8 36.6c-1.6 2.8.4 6.2 3.6 6.2h33.2c3.2 0 5.2-3.4 3.6-6.2L27.3 6.8c-1.5-2.6-5.1-2.6-6.6 0Z"/><path d="M24 16.5v12"/><circle cx="24" cy="35" r="1.7"/></svg></span>Ficaste sem tempo para</h2>
+            <div id="monitoringActivity" class="monitoring-activity" aria-live="polite"><span>—</span></div>
+          </div>
+          <span class="monitoring-next-arrow" aria-hidden="true"><svg viewBox="0 0 48 64" focusable="false"><path d="M9 8 37 32 9 56"/></svg></span>
+          <div class="monitoring-upcoming-activity">
+            <h2>A próxima atividade é</h2>
+            <div id="monitoringScenarioPrompt" class="monitoring-scenario-prompt" aria-live="polite"></div>
+          </div>
+        </div>
+        <!-- Para mudar as situações, edita nome e imagem. data-schedule-activity tem de corresponder a data-activity em horario.html. Mantém data-monitoring-scenario. -->
+        <div id="monitoringScenarios" hidden>
+          <div data-monitoring-scenario="bath" data-schedule-activity="limpar"><img src="../img/limpar.png" alt=""><span>Limpar a casa</span></div>
+          <div data-monitoring-scenario="backpack" data-schedule-activity="mochila"><img src="../img/arrumar.png" alt=""><span>Preparar mochila</span></div>
+          <div data-monitoring-scenario="fun" data-schedule-activity="divertir"><img src="../img/entretenimento.png" alt=""><span>Atividade divertida</span></div>
+        </div>
+      </section>
+      <section class="monitoring-panel monitoring-question-panel" aria-labelledby="monitoringTitle">
+        <h1 id="monitoringTitle">O que queres fazer?</h1>
+        <div class="monitoring-choices" id="monitoringChoices" role="group" aria-label="O que queres fazer nesta situação?">
+          <!-- Mantém os valores; podes editar os textos das respostas. -->
+          <button class="monitoring-choice" type="button" data-monitoring-choice="continue" aria-pressed="false"><span class="monitoring-choice-icon" aria-hidden="true">⏱️</span><span>Continuo mais um pouco</span></button>
+          <button class="monitoring-choice" type="button" data-monitoring-choice="next" aria-pressed="false"><span class="monitoring-choice-icon" aria-hidden="true">➡️</span><span>Paro e passo à próxima atividade</span></button>
+          <button class="monitoring-choice" type="button" data-monitoring-choice="later" aria-pressed="false"><span class="monitoring-choice-icon" aria-hidden="true">🕒</span><span>Paro e volto a esta mais tarde</span></button>
+          <button class="monitoring-choice" type="button" data-monitoring-choice="help" aria-pressed="false"><span class="monitoring-choice-icon" aria-hidden="true">🙋</span><span>Peço ajuda</span></button>
+        </div>
+        <div id="monitoringConsequence" class="monitoring-consequence" aria-live="polite" hidden></div>
+        <div class="theme-actions">
+          <button id="backToDay" class="text-button" type="button">Voltar para a situação anterior</button>
+          <button id="continueMonitoring" class="game-button" type="button" disabled>Próxima situação</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

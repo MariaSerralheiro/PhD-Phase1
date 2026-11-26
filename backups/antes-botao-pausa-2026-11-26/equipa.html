@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Área da equipa · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+  <main class="game-page team-page">
+    <h1>Área da equipa</h1>
+    <p class="team-note">Sessões guardadas <strong>apenas neste navegador e neste aparelho</strong>. Escreve o código do participante (sem nomes) e exporta no fim de cada dia de recolha. Depois guarda o ficheiro no armazenamento aprovado.</p>
+    <table class="team-table">
+      <thead><tr><th>Sessão</th><th>Início</th><th>Estado</th><th>Código do participante</th></tr></thead>
+      <tbody id="sessions"></tbody>
+    </table>
+    <div class="team-actions">
+      <button id="exportCsv" class="game-button" type="button">Exportar CSV</button>
+      <button id="exportJson" class="game-button" type="button">Exportar JSON (completo)</button>
+      <button id="newSession" class="game-button" type="button">Nova sessão (novo participante)</button>
+    </div>
+    <p class="team-note">“Começar de novo” no fim do jogo não apaga estas sessões. Limpar os dados do navegador ou usar navegação privada apaga-as.</p>
+  </main>
+  <script>
+  (() => {
+    const KEY = 'oMeuTempo.records.v1';
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+    const write = records => localStorage.setItem(KEY, JSON.stringify(records));
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt = iso => iso ? new Date(iso).toLocaleString('pt-PT') : '';
+    const render = () => {
+      const records = read().sort((a,b) => (b.startedAt||'').localeCompare(a.startedAt||''));
+      document.getElementById('sessions').innerHTML = records.length ? records.map(r => `<tr><td>${esc(r.sessionId)}</td><td>${esc(fmt(r.startedAt))}</td><td>${r.completed ? 'Terminada' : 'Incompleta'}</td><td><input data-session="${esc(r.sessionId)}" value="${esc(r.participantCode)}" placeholder="ex.: P01" aria-label="Código do participante"></td></tr>`).join('') : '<tr><td colspan="4">Ainda não há sessões.</td></tr>';
+    };
+    document.getElementById('sessions').addEventListener('change', e => {
+      const input = e.target.closest('[data-session]'); if (!input) return;
+      const records = read(); const r = records.find(x => x.sessionId === input.dataset.session);
+      if (r) { r.participantCode = input.value.trim(); write(records); }
+    });
+    const download = (name, text, type) => {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = Object.assign(document.createElement('a'), { href:url, download:name });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const stamp = () => new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+    const themeNames = { autonomy:'autonomia', competence:'competencia', relatedness:'relacoes', tools:'ferramentas' };
+    const cols = ['sessao','codigo','inicio','fim','terminada','seccao','item','ordem','resposta','posicao_escolhida','ordem_mostrada','duracao','proxima_atividade','da_rotina','primeira_escolha','n_mudancas','tempo_resposta_ms'];
+    document.getElementById('exportCsv').onclick = () => {
+      const rows = [];
+      read().forEach(r => {
+        const base = { sessao:r.sessionId, codigo:r.participantCode||'', inicio:r.startedAt||'', fim:r.finishedAt||'', terminada:r.completed?'sim':'nao' };
+        (r.schedule||[]).forEach(item => rows.push({ ...base, seccao:'horario', item:item.period, ordem:item.position, resposta:item.name, duracao:item.duration, da_rotina:item.kind==='meal'?'fixa':item.other?'outra':'escolhida' }));
+        const answers = r.answers || {};
+        ((answers.monitoring||{}).responses||[]).forEach((m,i) => rows.push({ ...base, seccao:'monitorizacao', item:m.activity, ordem:i+1, resposta:m.label||'', proxima_atividade:m.nextActivity||'', da_rotina:m.fromSchedule?'sim':'exemplo', primeira_escolha:m.firstChoiceLabel||'', n_mudancas:(m.history||[]).length, tempo_resposta_ms:m.responseTimeMs??'' }));
+        Object.entries(answers).filter(([k]) => k !== 'monitoring').forEach(([theme, values]) => {
+          if (values && values.skipped) { rows.push({ ...base, seccao:themeNames[theme]||theme, item:'(tema passado)' }); return; }
+          Object.entries(values||{}).filter(([,v]) => typeof v === 'string').forEach(([group, value]) => { const shown=(r.answerOrders||{})[`${theme}.${group}`]||[]; const pos=shown.indexOf(value); rows.push({ ...base, seccao:themeNames[theme]||theme, item:group, resposta:value, posicao_escolhida:pos>=0?pos+1:'', ordem_mostrada:shown.join(' | ') }); });
+        });
+      });
+      const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
+      const csv = '﻿' + [cols.join(';'), ...rows.map(row => cols.map(c => cell(row[c])).join(';'))].join('\r\n');
+      download(`o-meu-tempo_${stamp()}.csv`, csv, 'text/csv;charset=utf-8');
+    };
+    document.getElementById('exportJson').onclick = () => download(`o-meu-tempo_${stamp()}.json`, JSON.stringify(read(), null, 2), 'application/json');
+    document.getElementById('newSession').onclick = () => { try { sessionStorage.removeItem('oMeuTempo.pages.v1'); sessionStorage.removeItem('oMeuTempo.periods.v1'); } catch {} location.href = '../fase1.html'; };
+    render();
+  })();
+  </script>
+</body>
+</html>

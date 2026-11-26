@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Área da equipa · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <style>
+    body { background:#fbf8f2; }
+    .team-page { width:min(96%,1200px); margin:20px auto; padding:24px; border:2px solid #e3ddef; border-radius:24px; background:#fff; }
+    .team-page h1 { margin:0 0 6px; color:#1d3566; font-size:34px; }
+    .team-note { font-size:14px; color:#5b5873; }
+    .team-warn { padding:10px 14px; border-radius:12px; background:#fff3dc; border:2px solid #efb247; color:#6b4a00; font-weight:700; }
+    .team-ok { padding:10px 14px; border-radius:12px; background:#e7f6ee; border:2px solid #9fd8b8; color:#1f6040; font-weight:700; }
+    .team-actions { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+    .team-table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14px; }
+    .team-table th, .team-table td { padding:8px; border-bottom:1px solid #e7e1ef; text-align:left; vertical-align:middle; }
+    .team-table input.code { width:110px; padding:6px 8px; font:inherit; border:2px solid #cfc3ea; border-radius:8px; }
+    .pill { min-height:36px; padding:4px 12px; border:2px solid #e3ddef; border-radius:999px; background:#fff; color:#1d3566; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .pill.done { border-color:#9fd8b8; background:#e7f6ee; }
+    .pill.danger { border-color:#f1b5aa; color:#a8382a; }
+    .pill.danger.armed { background:#c4503d; border-color:#c4503d; color:#fff; }
+    .status { font-weight:700; } .status.no { color:#a8382a; } .status.part { color:#8a6200; } .status.ok { color:#1f6040; }
+    .team-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; padding:12px; background:#faf8ff; border-radius:12px; }
+    .team-form h3 { grid-column:1/-1; margin:0; color:#1d3566; font-size:17px; }
+    .team-q { display:flex; flex-direction:column; gap:6px; margin:0; padding:10px; border:1px solid #e3ddef; border-radius:10px; background:#fff; font-size:14px; }
+    .team-q legend, .team-q > span { font-weight:700; color:#1d3566; }
+    .team-q label { display:flex; align-items:center; justify-content:flex-start; gap:8px; text-align:left; }
+    .team-q input[type=radio], .team-q input[type=checkbox] { width:18px; height:18px; margin:0; flex:none; }
+    .team-q textarea { font:inherit; font-size:14px; padding:6px; }
+    .game-button { min-height:48px; padding:8px 20px; font-size:16px; }
+  </style>
+</head>
+<body>
+  <main class="team-page">
+    <h1>Área da equipa</h1>
+    <p class="team-note" id="storageNote"></p>
+    <div id="exportStatus"></div>
+    <div class="team-actions">
+      <button id="newSession" class="game-button" type="button">＋ Nova sessão (novo participante)</button>
+      <button id="sendNow" class="game-button" type="button">↑ Enviar agora para o Google Sheets</button>
+      <button id="exportCsv" class="game-button" type="button">Exportar CSV</button>
+      <button id="exportJson" class="game-button" type="button">Exportar JSON (cópia completa)</button>
+    </div>
+    <table class="team-table">
+      <thead><tr><th>Início</th><th>Código</th><th>Grupo</th><th>Estado</th><th>Ficha do profissional</th><th>Observação do facilitador</th><th>Enviado / exportado</th><th></th></tr></thead>
+      <tbody id="sessions"></tbody>
+    </table>
+    <p class="team-note">"Apagar" remove a sessão deste aparelho (por exemplo, sessões de teste ou quando alguém retira o consentimento). Carrega duas vezes para confirmar. Se a sessão já foi exportada, apaga-a também do ficheiro guardado.</p>
+  </main>
+  <script src="config.js"></script>
+  <script src="dados.js"></script>
+  <script>
+  (() => {
+    const KEY = 'oMeuTempo.records.v1';
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+    const write = records => { try { localStorage.setItem(KEY, JSON.stringify(records)); } catch { alertBox('Não foi possível guardar. Exporta já os dados.'); } };
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt = iso => iso ? new Date(iso).toLocaleString('pt-PT', { dateStyle:'short', timeStyle:'short' }) : '';
+    const alertBox = msg => { document.getElementById('exportStatus').innerHTML = `<p class="team-warn">${esc(msg)}</p>`; };
+
+    // Ficha do profissional de apoio (fase 1): contexto que o participante pode não saber dizer.
+    const STAFF = [
+      { id:'quem', label:'Quem preenche?', type:'radio', options:['Técnico/a de apoio direto','Psicólogo/a','Terapeuta ocupacional','Outro profissional'] },
+      { id:'telemovel_proprio', label:'A pessoa tem telemóvel próprio?', type:'radio', options:['Sim','Não','Não sei'] },
+      { id:'pode_instalar_apps', label:'Pode ter/instalar aplicações no telemóvel?', type:'radio', options:['Sim, decide sozinha','Sim, com autorização','Não','Não se aplica','Não sei'] },
+      { id:'acesso_tablet_computador', label:'Tem acesso a tablet ou computador?', type:'check', options:['Em casa','No centro / instituição','No trabalho','Não','Não sei'] },
+      { id:'internet', label:'Tem internet (Wi-Fi)?', type:'check', options:['Em casa','No centro / instituição','Dados no telemóvel','Não','Não sei'] },
+      { id:'autonomia_aparelhos', label:'Usa telemóvel/tablet sozinha?', type:'radio', options:['Sim','Com alguma ajuda','Só com ajuda','Não usa','Não sei'] },
+      { id:'apoios_tempo', label:'Que apoios usa hoje para gerir o tempo?', type:'text' },
+      { id:'quem_pode_ajudar', label:'Quem poderia ajudar a usar uma nova ferramenta?', type:'text' },
+      { id:'observacoes', label:'Observações', type:'text' }
+    ];
+    // Observação do facilitador: como a pessoa respondeu em cada parte (ver metodologia).
+    const HOW = ['Sozinho/a','Depois de incentivo','Com ajuda','Não fez'];
+    const OBS = [
+      { id:'horario', label:'Montar o horário', type:'radio', options:HOW },
+      { id:'duracoes', label:'Dizer quanto tempo demora', type:'radio', options:HOW },
+      { id:'imprevisto', label:'Ficaste sem tempo (imprevisto)', type:'radio', options:HOW },
+      { id:'conversa_alex', label:'Conversa com o Alex', type:'radio', options:HOW },
+      { id:'ferramentas', label:'Ferramentas e aparelhos', type:'radio', options:HOW },
+      { id:'leitura', label:'Leitura', type:'radio', options:['Leu sozinho/a','Usou "Ouvir"','Alguém leu','Não sei'] },
+      { id:'ajuda_de_outros', label:'Alguém (profissional/colega) respondeu ou sugeriu respostas?', type:'radio', options:['Não','Sim, às vezes','Sim, muitas vezes'] },
+      { id:'notas', label:'Notas (comentários espontâneos, dificuldades, reações)', type:'text' }
+    ];
+    const FORMS = { staff:{ key:'staffForm', fields:STAFF }, obs:{ key:'obsForm', fields:OBS } };
+    let open = '';      // "staff:SESSAO" ou "obs:SESSAO"
+    let armed = '';     // sessão com "Apagar" à espera de confirmação
+
+    const formMarkup = (kind, r) => {
+      const f = r[FORMS[kind].key] || {};
+      const title = kind === 'staff' ? 'Ficha do profissional' : 'Observação do facilitador';
+      return `<div class="team-form" data-form-kind="${kind}" data-form-for="${esc(r.sessionId)}"><h3>${title} · ${esc(r.participantCode||r.sessionId)}</h3>${FORMS[kind].fields.map(q => {
+        if (q.type === 'text') return `<label class="team-q"><span>${esc(q.label)}</span><textarea data-q="${q.id}" rows="2">${esc(f[q.id]||'')}</textarea></label>`;
+        const chosen = q.type === 'check' ? String(f[q.id]||'').split(' | ') : [f[q.id]];
+        return `<fieldset class="team-q"><legend>${esc(q.label)}</legend>${q.options.map(o => `<label><input type="${q.type==='check'?'checkbox':'radio'}" name="${kind}-${esc(r.sessionId)}-${q.id}" data-q="${q.id}" value="${esc(o)}"${chosen.includes(o)?' checked':''}> ${esc(o)}</label>`).join('')}</fieldset>`;
+      }).join('')}<p class="team-note">Guardado automaticamente.</p></div>`;
+    };
+    const saveForm = box => {
+      const kind = box.dataset.formKind; const records = read(); const r = records.find(x => x.sessionId === box.dataset.formFor); if (!r) return;
+      const f = {};
+      FORMS[kind].fields.forEach(q => {
+        if (q.type === 'text') { const v = box.querySelector(`[data-q="${q.id}"]`).value.trim(); if (v) f[q.id] = v; }
+        else { const v = [...box.querySelectorAll(`[data-q="${q.id}"]:checked`)].map(i => i.value); if (v.length) f[q.id] = v.join(' | '); }
+      });
+      r[FORMS[kind].key] = f; r.updatedAt = new Date().toISOString(); write(records); sendSoon();
+    };
+    const statusOf = r => r.assent?.answer === 'não' ? ['Não quis participar','no'] : r.completed ? ['Terminada','ok'] : r.stoppedAt ? [`Parou (${r.stoppedAt.screen})`,'part'] : ['Incompleta','part'];
+    const exported = r => r.exportedAt && (!r.updatedAt || r.exportedAt >= r.updatedAt);
+    const render = () => {
+      const records = read().sort((a,b) => (b.startedAt||'').localeCompare(a.startedAt||''));
+      const pending = records.filter(r => !exported(r)).length;
+      const unsent = records.filter(r => !OMT.isSent(r)).length;
+      document.getElementById('storageNote').innerHTML = OMT.sendingOn()
+        ? 'Os dados são enviados para o <strong>Google Sheets</strong> da investigação no fim de cada sessão. Uma cópia fica também neste computador. Usa só códigos, nunca nomes.'
+        : '<strong>Envio para o Google Sheets não configurado</strong> (ver <code>config.js</code>). Os dados ficam só neste computador: exporta no fim de cada dia. Usa só códigos, nunca nomes.';
+      document.getElementById('sendNow').hidden = !OMT.sendingOn();
+      document.getElementById('exportStatus').innerHTML = !records.length ? '' : OMT.sendingOn()
+        ? (unsent ? `<p class="team-warn">⚠ ${unsent} sessão(ões) ainda não enviadas. Verifica a internet e carrega em "Enviar agora".</p>` : '<p class="team-ok">✔ Todas as sessões estão no Google Sheets.</p>')
+        : (pending ? `<p class="team-warn">⚠ ${pending} sessão(ões) com dados ainda não exportados.</p>` : '<p class="team-ok">✔ Todos os dados estão exportados.</p>');
+      document.getElementById('sessions').innerHTML = records.length ? records.map(r => {
+        const [st, cls] = statusOf(r);
+        const hasStaff = r.staffForm && Object.keys(r.staffForm).length, hasObs = r.obsForm && Object.keys(r.obsForm).length;
+        const row = `<tr><td>${esc(fmt(r.startedAt))}</td><td><input class="code" data-code="${esc(r.sessionId)}" value="${esc(r.participantCode)}" placeholder="ex.: P01" aria-label="Código do participante"></td><td>${esc(r.setup?.group||'')}</td><td class="status ${cls}">${esc(st)}</td>
+          <td><button type="button" class="pill${hasStaff?' done':''}" data-open="staff:${esc(r.sessionId)}">${hasStaff?'✔ Ver':'Preencher'}</button></td>
+          <td><button type="button" class="pill${hasObs?' done':''}" data-open="obs:${esc(r.sessionId)}">${hasObs?'✔ Ver':'Preencher'}</button></td>
+          <td>${OMT.sendingOn() ? (OMT.isSent(r) ? '✔ Enviado' : `⚠ Por enviar${r.sendError?' ('+esc(r.sendError)+')':''}`) : (exported(r) ? '✔ Exportado '+esc(fmt(r.exportedAt)) : '⚠ Não exportado')}</td>
+          <td><button type="button" class="pill danger${armed===r.sessionId?' armed':''}" data-delete="${esc(r.sessionId)}">${armed===r.sessionId?'Confirmar apagar':'Apagar'}</button></td></tr>`;
+        const [kind, id] = open.split(':');
+        return row + (id === r.sessionId ? `<tr><td colspan="8">${formMarkup(kind, r)}</td></tr>` : '');
+      }).join('') : '<tr><td colspan="8">Ainda não há sessões. Carrega em "Nova sessão".</td></tr>';
+    };
+    const tbody = document.getElementById('sessions');
+    tbody.addEventListener('click', e => {
+      const o = e.target.closest('[data-open]'); if (o) { open = open === o.dataset.open ? '' : o.dataset.open; armed=''; render(); return; }
+      const d = e.target.closest('[data-delete]');
+      if (d) {
+        if (armed === d.dataset.delete) { write(read().filter(r => r.sessionId !== d.dataset.delete)); armed=''; open=''; }
+        else armed = d.dataset.delete;
+        render();
+      }
+    });
+    tbody.addEventListener('input', e => { const box = e.target.closest('[data-form-for]'); if (box) saveForm(box); });
+    tbody.addEventListener('change', e => {
+      const box = e.target.closest('[data-form-for]'); if (box) { saveForm(box); return; }
+      const input = e.target.closest('[data-code]'); if (!input) return;
+      const records = read(); const r = records.find(x => x.sessionId === input.dataset.code);
+      if (r) { r.participantCode = input.value.trim(); r.setup = { ...(r.setup||{}), participantCode:r.participantCode }; r.updatedAt = new Date().toISOString(); write(records); render(); sendSoon(); }
+    });
+
+    const download = (name, text, type) => {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const a = Object.assign(document.createElement('a'), { href:url, download:name });
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const markExported = () => { const now = new Date().toISOString(); const records = read(); records.forEach(r => r.exportedAt = now); write(records); render(); };
+    const stamp = () => new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+    document.getElementById('exportCsv').onclick = () => {
+      const csv = OMT.toCsv(read());
+      download(`o-meu-tempo_${stamp()}.csv`, csv, 'text/csv;charset=utf-8');
+      markExported();
+    };
+    let sending = false;
+    const sendAll = async () => {
+      if (sending || !OMT.sendingOn()) return; sending = true;
+      const b = document.getElementById('sendNow'); b.disabled = true; b.textContent = 'A enviar…';
+      const res = await OMT.sendPending();
+      b.disabled = false; b.textContent = '↑ Enviar agora para o Google Sheets'; sending = false;
+      render();
+      if (res.fail) document.getElementById('exportStatus').insertAdjacentHTML('beforeend', `<p class="team-warn">Não foi possível enviar ${res.fail} sessão(ões). Os dados continuam guardados neste computador.</p>`);
+    };
+    document.getElementById('sendNow').onclick = sendAll;
+    let sendTimer = 0;
+    const sendSoon = () => { clearTimeout(sendTimer); sendTimer = setTimeout(sendAll, 4000); };
+    document.getElementById('exportJson').onclick = () => { download(`o-meu-tempo_${stamp()}.json`, JSON.stringify(read(), null, 2), 'application/json'); markExported(); };
+    document.getElementById('newSession').onclick = () => { try { sessionStorage.removeItem('oMeuTempo.pages.v1'); sessionStorage.removeItem('oMeuTempo.periods.v1'); } catch {} location.href = 'preparar.html'; };
+    render();
+    sendAll();   // ao abrir a Área da equipa, envia o que estiver pendente
+  })();
+  </script>
+</body>
+</html>

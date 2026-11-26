@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Montar o horário · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <link rel="stylesheet" href="jogo-v2.css">
+  <style>
+    /* VISUALIZAÇÃO EDITÁVEL DAS OPÇÕES DE TEMPO: altera estes valores para mudar o aspeto. */
+    body[data-page="horario"] {
+      --duration-columns: 3;
+      --duration-button-height: 38px;
+      --duration-button-radius: 999px;
+      --duration-button-border-width: 2px;
+      --duration-button-border-color: #b78acb;
+      --duration-panel-color: #f4f0fc;
+      --duration-title-color: #1d3566;
+      --duration-button-color: #ffffff;
+      --duration-button-text-color: #263467;
+      --duration-button-hover-color: #eee8f8;
+      --duration-button-hover-border-color: #7d62ad;
+      --duration-button-selected-color: #efb247;
+      --duration-button-selected-text-color: #263467;
+    }
+    body[data-page="horario"] .duration-picker {
+      grid-template-columns: repeat(var(--duration-columns), minmax(0, 1fr));
+      background: var(--duration-panel-color);
+    }
+    body[data-page="horario"] .duration-picker strong {
+      color: var(--duration-title-color);
+    }
+    body[data-page="horario"] .duration-picker button {
+      min-height: var(--duration-button-height);
+      border-radius: var(--duration-button-radius);
+      border: var(--duration-button-border-width) solid var(--duration-button-border-color);
+      background: var(--duration-button-color);
+      color: var(--duration-button-text-color);
+      transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+    body[data-page="horario"] .duration-picker button:hover {
+      border-color: var(--duration-button-hover-border-color);
+      background: var(--duration-button-hover-color);
+      box-shadow: 0 3px 0 #d1cada;
+      transform: translateY(-2px);
+    }
+    body[data-page="horario"] .duration-picker button:focus-visible {
+      outline: 3px solid var(--duration-button-hover-border-color);
+      outline-offset: 3px;
+    }
+    body[data-page="horario"] .scheduled-content {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    body[data-page="horario"] .scheduled-activity:not(.fixed) {
+      min-height: var(--activity-height, 64px);
+    }
+    body[data-page="horario"] .scheduled-content:focus-visible {
+      outline: 3px solid #7d62ad;
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+    body[data-page="horario"] .scheduled-image {
+      display: grid;
+      flex: none;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+    }
+    body[data-page="horario"] .scheduled-image img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    body[data-page="horario"] .duration-picker button[aria-pressed="true"] {
+      background: var(--duration-button-selected-color);
+      color: var(--duration-button-selected-text-color);
+    }
+  </style>
+  <script src="jogo.js" defer></script>
+</head>
+<body data-page="horario">
+  <main class="game-page planner-page">
+  <!-- CONTEÚDO EDITÁVEL: muda os nomes, imagens, tempos e cores de fundo aqui no HTML. -->
+  <div id="plannerContent" hidden>
+    <!-- Para alterar a cor de cada período, muda o valor de data-color (por exemplo, #d9ebf8). -->
+    <section class="editable-period" data-period="morning" data-color="#d9ebf8" data-question="O que fazes de manhã?" data-schedule-title="A minha manhã">
+      <img data-period-icon src="../img/manha.png" alt=""><span data-period-name>Manhã</span>
+      <div data-meal-id="wake"><img data-meal-icon src="../img/acordar.png" alt=""><span data-meal-name>Acordar</span></div>
+      <div data-meal-id="lunch"><img data-meal-icon src="../img/almocar.png" alt=""><span data-meal-name>Almoçar</span></div>
+    </section>
+    <section class="editable-period" data-period="afternoon" data-color="#d7eee0" data-question="O que fazes de tarde?" data-schedule-title="A minha tarde">
+      <img data-period-icon src="../img/tarde.png" alt=""><span data-period-name>Tarde</span>
+    </section>
+    <section class="editable-period" data-period="evening" data-color="#e5def7" data-question="O que fazes à noite?" data-schedule-title="A minha noite">
+      <img data-period-icon src="../img/noite.png" alt=""><span data-period-name>Noite</span>
+      <div data-meal-id="dinner"><img data-meal-icon src="../img/jantar.png" alt=""><span data-meal-name>Jantar</span></div>
+      <div data-meal-id="sleep"><img data-meal-icon src="../img/dormir.png" alt=""><span data-meal-name>Dormir</span></div>
+    </section>
+    <div id="durationOptions">
+      <!-- data-height define a altura da atividade depois de escolhida esta duração. -->
+      <span data-duration-option data-height="64px">5 minutos</span>
+      <span data-duration-option data-height="68px">10 minutos</span>
+      <span data-duration-option data-height="72px">15 minutos</span>
+      <span data-duration-option data-height="80px">30 minutos</span>
+      <span data-duration-option data-height="92px">1 hora</span>
+      <span data-duration-option data-height="104px">Mais de 1 hora</span>
+      <span data-duration-option data-height="64px">Não sei</span>
+    </div>
+    <span id="durationQuestion">Quanto tempo achas que esta atividade demora?</span>
+    <span id="removeActivityLabel">Retirar</span>
+  </div>
+  <nav class="period-stepper-wrap" aria-label="Etapas do dia">
+    <ol id="periodStepper" class="period-stepper"></ol>
+  </nav>
+  <h1 id="periodQuestion" class="period-question">O que fazes de manhã?</h1>
+  <div class="planner-columns">
+    <div class="planner-column">
+      <section class="planner-panel schedule-column" aria-labelledby="scheduleTitle">
+        <h2 id="scheduleTitle">A minha manhã</h2>
+        <div id="timelineRows"></div>
+      </section>
+    </div>
+    <div class="planner-column">
+      <section class="planner-panel" aria-labelledby="activitiesTitle">
+        <h2 id="activitiesTitle">As minhas atividades</h2>
+        <!-- Para mudar um nome, edita .piece-text; para mudar a imagem, edita src. Em data-periods usa morning, afternoon e/ou evening. Mantém data-activity como está. -->
+        <p class="helper-copy">Escolhe uma atividade e põe-a no teu horário.</p>
+        <div class="activity-list" id="activityOptions">
+        <button class="activity-option" type="button" draggable="true" data-activity="arrumar-mochila" data-periods="evening">
+          <img src="../img/arrumar.png" alt="">
+          <span class="piece-text">Arrumar mochila</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="divertir" data-periods="morning afternoon evening" data-icon="🌙">
+          <img src="../img/entretenimento.png" alt="">
+          <span class="piece-text">Atividade divertida</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="pequeno-almoco" data-periods="morning afternoon">
+          <img src="../img/pequenoalmoco.png" alt="">
+          <span class="piece-text">Comer pequeno-almoço</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="cozinhar" data-periods="morning afternoon evening" data-icon="🍳">
+          <img src="../img/cozinhar.png" alt="">
+          <span class="piece-text">Cozinhar</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="limpar" data-periods="morning afternoon evening" data-icon="🌙">
+          <img src="../img/limpar.png" alt="">
+          <span class="piece-text">Limpar a casa</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="mochila" data-periods="morning afternoon evening" data-icon="🌙">
+          <img src="../img/arrumar.png" alt="">
+          <span class="piece-text">Preparar mochila</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="banho" data-periods="morning afternoon evening" data-icon="🌙">
+          <img src="../img/banho.png" alt="">
+          <span class="piece-text">Tomar banho</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="trabalhar" data-periods="morning afternoon evening" data-icon="💻">
+          <span class="activity-option-symbol" aria-hidden="true">💻</span>
+          <span class="piece-text">Trabalhar</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="vestir" data-periods="morning afternoon">
+          <img src="../img/vestir.png" alt="">
+          <span class="piece-text">Vestir para o dia</span>
+          <small class="use-count"></small>
+        </button>
+        <button class="activity-option" type="button" draggable="true" data-activity="pijama" data-periods="evening">
+          <img src="../img/pijama.png" alt="">
+          <span class="piece-text">Vestir pijama</span>
+          <small class="use-count"></small>
+        </button>
+        <!-- "Outra atividade": a pessoa escreve ou diz o nome (pode ficar sem nome). Mantém data-activity="outra". -->
+        <button class="activity-option activity-other" type="button" draggable="true" data-activity="outra" data-periods="morning afternoon evening">
+          <img src="../img/outra.svg" alt="">
+          <span class="piece-text">Outra atividade</span>
+          <small class="use-count"></small>
+        </button>
+        </div>
+        <button id="cancelPlacement" class="planner-action" type="button">Cancelar escolha</button>
+      </section>
+    </div>
+  </div>
+  <div class="planner-navigation">
+    <button id="previousPeriod" class="planner-action" type="button">Voltar</button>
+    <button id="nextPeriod" class="planner-action" type="button">Continuar</button>
+  </div>
+</main>
+</body>
+</html>

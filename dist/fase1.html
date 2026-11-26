@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ec">
+  <title>Fase 1 · O meu tempo</title>
+  <link rel="stylesheet" href="fase1.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="O meu tempo, Fase 1">
+      <span class="brand-symbol" aria-hidden="true">✦</span>
+      <span>O meu tempo<small>Fase 1 · Atividades e experiências</small></span>
+    </div>
+    <!-- <div class="voice-tools" aria-label="Opções de voz">
+      <button id="speakPage" class="voice-button" type="button">🔊 <span>Ouvir</span></button>
+      <button id="voiceAnswer" class="voice-button voice-answer" type="button">🎙️ <span>Responder por voz</span></button>
+    </div> -->
+  </header>
+
+  <main id="app" tabindex="-1">
+    <section class="view welcome" id="welcome" tabindex="-1" aria-labelledby="welcomeTitle">
+      <div class="welcome-copy">
+        <!-- <p class="kicker">Fase 1</p> -->
+        <h1 id="welcomeTitle">Vamos falar sobre algumas atividades.</h1>
+        &nbsp
+        <p class="intro">Queremos perceber como são as coisas que já fazes e o que te ajuda no dia a dia.</p>
+        <!-- <div class="howto">
+          <span class="howto-icon" aria-hidden="true">💬</span>
+          <p>Podes escolher uma resposta, ouvir a pergunta ou responder por voz. Podes também passar uma pergunta ou parar quando quiseres.</p>
+        </div> -->
+        <p class="gentle">Não é um teste. Não há respostas certas ou erradas.</p>
+        <br>
+        <button class="primary" data-action="start">Começar <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="welcome-art" aria-hidden="true" style="margin-top: -50px; margin-bottom: -50px"><img src="img/actividades.png" alt="Atividades" style="width: 80%; height: auto; margin-left: 10%;"></div>
+    </section>
+
+    <!-- PODES ALTERAR A PARTIR DAQUI -->
+    <script>
+      document.getElementById('welcomeTitle').textContent = 'Vamos planear o nosso dia.';
+      document.querySelector('#welcome .intro').textContent = 'Escolhe atividades e vamos organizá-las no horário.';
+      document.querySelector('[data-action="start"]').addEventListener('click', () => {
+        window.location.href = 'jogo/participar.html';
+      });
+    </script>
+  </main>
+
+  <footer><span>A relembrar:</span><span>Podes sempre parar em qualquer altura da atividade.</span><span>Não estás a ser julgado.</span></footer>
+</body>
+</html>

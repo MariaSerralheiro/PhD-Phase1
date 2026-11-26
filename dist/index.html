@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-PT">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#25265e">
+        <title>Construir a nossa IA · Experimentar</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+<header>
+    <div class="brand">
+        <span class="brandmark">✦</span>
+        <span>Construir<br><b>a nossa IA</b></span>
+    </div>
+    <nav class="head-actions" aria-label="Navegação principal">
+        <a class="quiet headlink" href="fase1.html">Conhecer o dia a dia</a>
+        <button id="teamOpen" class="quiet">Área da equipa</button>
+    </nav>
+</header>
+
+<main id="main">
+</main>
+
+<!-- ÁREA DA EQUIPA -->
+<aside id="team" hidden aria-label="Área da equipa">
+    <div class="asidehead">
+        <h2>Preparar e acompanhar</h2>
+        <button id="teamClose">Fechar</button>
+    </div>
+    <p class="small">Área de apoio, sem palavra-passe. Não é uma área de acesso protegido.</p>
+    <div id="teamContext"></div>
+    <h3>Abrir um cartão</h3>
+    <p>Cada ligação abre diretamente a demonstração. Pode colocá-la num QR code.</p>
+    <nav id="menu"></nav>
+    <div class="teamtools">
+        <button id="editContext">Alterar atividade</button>
+        <button id="newPerson">Novo participante</button>
+    </div>
+    <h3>Registos neste navegador</h3>
+    <p id="recordCount"></p>
+    <p class="small">As escolhas não são enviadas para um servidor. Exporte no final; apagar os dados do navegador pode apagar os registos. Cada dispositivo guarda os seus próprios dados.</p>
+    <button id="export">Exportar CSV</button>
+    <h3>Notas da participação</h3>
+    <label>Apoio recebido<select id="support"><option>Não registado</option><option>Sem apoio</option><option>Leitura das instruções</option><option>Apoio no dispositivo</option><option>Leitura e apoio no dispositivo</option></select></label>
+    <label>Comentário opcional<textarea id="notes" maxlength="500" placeholder="Sem nomes nem outros dados pessoais"></textarea></label>
+    <p class="small">As notas são incluídas quando guardar a escolha do cartão.</p>
+    <p id="teamStatus" role="status"></p>
+</aside> 
+
+<footer>Podemos experimentar, escolher e mudar de ideia.<br><small>Demonstrações preparadas · Não é uma IA a observar a atividade.</small></footer>
+<script src="app.js"></script>
+</body>
+</html>
