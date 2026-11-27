@@ -147,3 +147,18 @@ Os dados podem ser enviados automaticamente para uma folha Google da investigaç
 
 ## Fichas em papel (atualização)
 A **observação do facilitador** e a **ficha do profissional** já não estão no site: são preenchidas em papel, identificadas só com o código do participante. A página de cada participante (`sessao.html`) mostra apenas o que a pessoa fez. (O código das fichas continua em `ver.js`, sem uso, caso se queira voltar a pôr no site.)
+
+## Perguntas de seguimento "Em que atividades?" (opção c)
+- Autonomia (`notChoosingTime`): "Às vezes são outras pessoas que escolhem a hora das minhas atividades. E contigo, isso também acontece?" → se **Sim**: "Em que atividades são outras pessoas a escolher a hora?" (`notChoosingTimeWhich`)
+- Competência (`timeDifficulty`): "Às vezes é difícil para mim saber quanto tempo tenho para fazer as coisas. E para ti, também é difícil?" → se **Sim**: "Em que atividades é difícil saber quanto tempo tens?" (`timeDifficultyWhich`)
+- As opções são as atividades do horário da própria pessoa (incluindo acordar, refeições, dormir), sem repetir, + "Não sei". Pode escolher várias.
+- Se mudar a resposta de "Sim" para "Não", a resposta de seguimento é apagada. As perguntas de seguimento não contam como passo novo (continua "9 perguntas").
+- No CSV: linhas com `item` = `notChoosingTimeWhich` / `timeDifficultyWhich` e as atividades separadas por ` | `.
+- Impressão: as páginas da equipa imprimem com cores e com as 3 colunas em A4 (mesmo sem "gráficos de fundo").
+
+## Código do participante único
+- No ecrã "Preparar a sessão" o código passa a maiúsculas e sem espaços ("p 01" = "P01").
+- Não deixa começar se o código já foi usado **neste computador**, nem se já existe no **Google Sheets** (usado noutro computador).
+- Sem internet: avisa que não conseguiu confirmar no Google Sheets; carregar outra vez em "Começar" usa o código mesmo assim.
+- Se é a mesma pessoa a repetir: apagar primeiro a sessão antiga (Área da equipa → Abrir → Apagar) e as linhas dela no Google Sheets.
+- Para a verificação no Google Sheets funcionar, o Apps Script tem de estar atualizado (ver `recolha-google-sheets/LEIA-ME-GOOGLE-SHEETS.md`, "Se mudares o código do Apps Script").

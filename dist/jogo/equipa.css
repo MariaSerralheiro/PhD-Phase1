@@ -76,6 +76,8 @@ body.team { margin:0; background:#fbf8f2; color:var(--ink); font:16px/1.45 syste
 .alex-q { font-size:14px; color:var(--soft); } .alex-q small.neg { padding:0 6px; border-radius:6px; background:#fff; color:#8a5a00; font-weight:700; }
 .ans { display:flex; flex-wrap:wrap; align-items:center; gap:6px; } .ans img { width:24px; height:24px; object-fit:contain; mix-blend-mode:multiply; } .ans.none { color:var(--soft); }
 .need { font-size:13px; font-weight:800; } .need.good { color:#2f8a57; } .need.low { color:#c4503d; } .need.unknown { color:#7a6aa8; }
+.which { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:4px; font-size:12px; color:var(--soft); }
+.which .chip { font-size:12px; padding:2px 8px 2px 4px; } .which .chip img { width:18px; height:18px; }
 .legend { grid-column:1/-1; margin:4px 0 0; color:var(--soft); font-size:13px; }
 .tools { display:flex; flex-direction:column; gap:8px; }
 .tool-row { display:grid; grid-template-columns:minmax(180px,280px) minmax(0,1fr); gap:10px; align-items:center; padding:6px 0; border-top:1px solid #eee8f5; }
@@ -110,8 +112,28 @@ body.team { margin:0; background:#fbf8f2; color:var(--ink); font:16px/1.45 syste
   .tool-row, .routine { grid-template-columns:1fr; }
 }
 @media print {
-  body.team { background:#fff; }
+  @page { size:A4 portrait; margin:10mm; }
+  * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  body.team { background:#fff; font-size:11px; }
+  .team-wrap { width:100%; margin:0; }
   .no-print, .steps, .team-nav, .btn { display:none !important; }
-  .panel { break-inside:avoid; border-color:#ccc; }
-  .routine { break-inside:avoid; }
+  h1 { font-size:24px !important; margin:0 !important; }
+  .who { margin:4px 0 8px; font-size:11px; }
+  .panel { margin:0; padding:10px 12px; border:1px solid #ddd; border-radius:12px; break-inside:auto; }
+  .panel > h2 { font-size:17px; }
+  .panel h3 { margin:12px 0 6px; font-size:14px; break-after:avoid; }
+  /* manter as 3 colunas (manhã/tarde/noite e as três necessidades) mesmo numa folha estreita */
+  .day, .alex { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px; }
+  .day-col, .alex section, .mon-row, .tool-row, .routine { break-inside:avoid; }
+  .day-col { padding:8px; border-radius:12px; }
+  .day-col h4 { font-size:13px; margin-bottom:4px; } .day-col h4 img { width:20px; height:20px; }
+  .day-item { grid-template-columns:30px minmax(0,1fr); padding:5px 7px; margin-top:5px; border-radius:9px; column-gap:7px; }
+  .day-item img, .day-item .noimg { width:30px; height:30px; }
+  .day-name { font-size:11.5px; } .dur { font-size:10px; } .dur-bar { width:calc(var(--n) * 8px); height:6px; }
+  .mon-row { padding:5px 10px; } .mon-row img { width:24px; height:24px; }
+  .alex section { padding:8px 10px; } .alex h4 { font-size:13px; } .alex-q { font-size:10.5px; }
+  .tool-row { grid-template-columns:200px minmax(0,1fr) !important; padding:4px 0; }
+  .tool-q { font-size:10.5px; } .chip { font-size:10.5px; padding:2px 8px 2px 4px; } .chip img { width:18px; height:18px; }
+  .legend { font-size:10px; }
+  .routine { grid-template-columns:110px minmax(0,1fr) !important; padding:8px; }
 }

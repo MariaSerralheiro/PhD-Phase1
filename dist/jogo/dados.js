@@ -62,5 +62,18 @@
     for (const r of read().filter(x => !isSent(x))) { (await send(r.sessionId)) ? ok++ : fail++; }
     return { ok, fail };
   };
-  window.OMT = { KEY, read, write, statusOf, COLS, rowsFor, toCsv, sendingOn, isSent, send, sendPending };
+  // Códigos de participante únicos: "p 01" = "P01"
+  const normCode = v => String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  const codeUsedHere = (code, exceptSessionId) => read().some(r => normCode(r.participantCode) === normCode(code) && r.sessionId !== exceptSessionId);
+  // Pergunta ao Google Sheets se o código já foi usado noutro computador. Devolve true / false, ou null se não conseguiu confirmar.
+  const codeUsedInSheets = async code => {
+    if (!sendingOn()) return false;
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const url = `${cfg().sheetsUrl}?code=${encodeURIComponent(normCode(code))}&token=${encodeURIComponent(cfg().token || '')}`;
+      const out = await (await fetch(url, { signal:ctrl.signal, redirect:'follow' })).json();
+      return out && out.ok ? Boolean(out.exists) : null;
+    } catch { return null; } finally { clearTimeout(timer); }
+  };
+  window.OMT = { KEY, read, write, statusOf, COLS, rowsFor, toCsv, sendingOn, isSent, send, sendPending, normCode, codeUsedHere, codeUsedInSheets };
 })();

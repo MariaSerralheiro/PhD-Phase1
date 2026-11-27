@@ -38,7 +38,16 @@ function doPost(e) {
 }
 
 // Para testar no navegador: abrir o endereço /exec deve mostrar {"ok":true,"msg":"..."}
-function doGet() { return out_({ ok: true, msg: 'O meu tempo: pronto para receber dados.' }); }
+// Com ?code=P01&token=... responde se esse código de participante já existe (para os códigos serem únicos).
+function doGet(e) {
+  const code = e && e.parameter && e.parameter.code;
+  if (!code) return out_({ ok: true, msg: 'O meu tempo: pronto para receber dados.' });
+  if (e.parameter.token !== TOKEN) return out_({ ok: false, error: 'chave errada' });
+  const norm = v => String(v || '').trim().toUpperCase().replace(/\s+/g, '');
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('sessoes');
+  const codes = sh && sh.getLastRow() > 1 ? sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().map(r => norm(r[0])) : [];
+  return out_({ ok: true, exists: codes.indexOf(norm(code)) >= 0 });
+}
 
 function sheet_(ss, name, header) {
   let sh = ss.getSheetByName(name);

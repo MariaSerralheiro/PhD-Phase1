@@ -27,13 +27,19 @@
           <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
         </section>
         <section class="conversation-panel" data-conversation-step="1" hidden>
-          <!-- Frase com dificuldade (sentido negativo): "Sim" = necessidade menos satisfeita. -->
-          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/vestir.png" alt=""><p><span class="emo" aria-hidden="true">👕</span> Hoje não pude escolher a hora de me vestir.</p><p><span class="emo" aria-hidden="true">🧑</span> Alguém escolheu por mim.</p><p>E contigo, isso também acontece?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <!-- Frase com dificuldade (sentido negativo): "Sim" = necessidade menos satisfeita. Se "Sim", segue-se "Em que atividades?". -->
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/Tasktime.png" alt=""><p><span class="emo" aria-hidden="true">🧑</span> Às vezes são outras pessoas que escolhem a hora das minhas atividades.</p><p>E contigo, isso também acontece?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
           <div class="answer-grid agreement-grid" data-group="notChoosingTime" data-keying="negativo">
             <button type="button" class="answer-choice" data-answer="Sim" aria-pressed="false">Sim</button>
             <button type="button" class="answer-choice" data-answer="Não" aria-pressed="false">Não</button>
             <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
           </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <!-- Pergunta de seguimento: só aparece se a resposta anterior for "Sim". As opções são as atividades do horário da pessoa. -->
+        <section class="conversation-panel followup" data-conversation-step="11" data-followup-of="notChoosingTime" data-followup-when="Sim" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">🕒</span> Em que atividades são outras pessoas a escolher a hora?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que uma.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="notChoosingTimeWhich" data-multi="true" data-fixed-order="true" data-dynamic="schedule"></div>
           <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
         </section>
         <section class="conversation-panel" data-conversation-step="2" hidden>

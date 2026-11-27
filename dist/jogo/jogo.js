@@ -337,13 +337,16 @@
       fromSchedule:false
     }));
     // Usa as atividades que a pessoa pôs no horário. Só usa os exemplos do HTML se faltarem atividades.
-    const placedItems = periods.flatMap(period => itemsFor(period.id)).filter(item => item.kind === 'activity');
+    const seenNames = new Set();
+    const placedItems = periods.flatMap(period => itemsFor(period.id)).filter(item => item.kind === 'activity')
+      .filter(item => { const key = item.name.toLowerCase(); if (seenNames.has(key)) return false; seenNames.add(key); return true; });
     const pickSpread = (list,count) => list.length <= count ? list : Array.from({length:count},(_,i) => list[Math.round(i*(list.length-1)/(count-1))]);
     const ownScenarios = pickSpread(placedItems,MAX_SCENARIOS).map(item => ({
       id:`placed-${item.id}`, itemKey:item.key, scheduleActivityId:item.activityId, name:item.name, image:item.image || '', fromSchedule:true
     }));
     const usedActivities = new Set(ownScenarios.map(item => item.scheduleActivityId));
-    const scenarios = [...ownScenarios, ...exampleScenarios.filter(item => !usedActivities.has(item.scheduleActivityId))].slice(0,MAX_SCENARIOS);
+    const usedNames = new Set(ownScenarios.map(item => item.name.toLowerCase()));
+    const scenarios = [...ownScenarios, ...exampleScenarios.filter(item => !usedActivities.has(item.scheduleActivityId) && !usedNames.has(item.name.toLowerCase()))].slice(0,MAX_SCENARIOS);
     const answer = state.answers.monitoring || (state.answers.monitoring = {});
     answer.responses = (Array.isArray(answer.responses) ? answer.responses : []).filter(response => scenarios.some(scenario => scenario.id === response.id));
     delete answer.editIndex;
@@ -362,7 +365,12 @@
     const nextActivityFor = (scenario,scenarioIndex) => {
       const schedule = periods.flatMap(period => itemsFor(period.id));
       const currentIndex = scenario.itemKey ? schedule.findIndex(item => item.key === scenario.itemKey) : schedule.findIndex(item => item.kind === 'activity' && item.activityId === scenario.scheduleActivityId);
-      if (currentIndex >= 0) return schedule[currentIndex+1] || sleepActivity(schedule);
+      if (currentIndex >= 0) {
+        // a próxima atividade tem de ser diferente da atual (salta repetições da mesma atividade)
+        const current = schedule[currentIndex];
+        const next = schedule.slice(currentIndex+1).find(item => item.name !== current.name);
+        return next || sleepActivity(schedule);
+      }
       const followingScenario = scenarios[scenarioIndex+1];
       return followingScenario ? { name:followingScenario.name, image:followingScenario.image } : sleepActivity(schedule);
     };
@@ -469,19 +477,34 @@
     const requiredGroups=theme==='autonomy'?['usual','timing','preferred']
       :theme==='competence'?['usual','support','preferred']:['usual','preferred'];
     const isComplete=answers=>requiredGroups.every(kind=>Boolean(answers?.[kind]));
+    // Perguntas "Em que atividades?": as opções são as atividades do horário da própria pessoa (sem repetir) + "Não sei".
+    document.querySelectorAll('[data-dynamic="schedule"]').forEach(group=>{
+      const seen=new Set();
+      const items=periods.flatMap(period=>itemsFor(period.id)).filter(item=>{const key=item.name.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
+      group.innerHTML=items.map(item=>`<button type="button" class="answer-choice" data-answer="${esc(item.name)}" data-img="${esc(item.kind==='meal'?(item.icon?.image||''):(item.image||''))}" aria-pressed="false">${esc(item.name)}</button>`).join('')
+        +'<button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>';
+    });
     const conversationPanels=[...document.querySelectorAll('[data-conversation-step]')];
     const answerThemeForGroup=group=>group?.dataset.answerTheme||theme;
     const answerForGroup=group=>state.answers[answerThemeForGroup(group)]?.[group?.dataset.group]||'';
-    const isConversationComplete=()=>conversationPanels.every(panel=>{
+    const panelGroup=panel=>panel?.querySelector('[data-group]');
+    const isActive=panel=>{
+      const parentGroup=panel?.dataset.followupOf; if(!parentGroup)return true;
+      const parent=conversationPanels.find(item=>panelGroup(item)?.dataset.group===parentGroup);
+      return Boolean(parent)&&answerForGroup(panelGroup(parent))===(panel.dataset.followupWhen||'Sim');
+    };
+    const nextActiveIndex=start=>conversationPanels.findIndex((panel,index)=>index>=start&&isActive(panel));
+    const previousActiveIndex=start=>{for(let i=start;i>=0;i--)if(isActive(conversationPanels[i]))return i;return -1;};
+    const isConversationComplete=()=>conversationPanels.filter(isActive).every(panel=>{
       const group=panel.querySelector('[data-group]');
       return Boolean(group&&answerForGroup(group));
     });
-    const firstUnansweredIndex=(start=0)=>conversationPanels.findIndex((panel,index)=>index>=start&&!answerForGroup(panel.querySelector('[data-group]')));
+    const firstUnansweredIndex=(start=0)=>conversationPanels.findIndex((panel,index)=>index>=start&&isActive(panel)&&!answerForGroup(panel.querySelector('[data-group]')));
     const isCoreConversation=theme==='autonomy'||theme==='competence';
     const stepOffset=theme==='competence'?3:0;
     const totalConversationSteps=isCoreConversation?9:conversationPanels.length;
     const resumeLastAutonomyItem=theme==='autonomy'&&new URLSearchParams(location.search).get('resume')==='last';
-    let conversationIndex=theme==='autonomy'?(resumeLastAutonomyItem?2:-1):theme==='competence'?(firstUnansweredIndex()<0?conversationPanels.length-1:firstUnansweredIndex()):0;
+    let conversationIndex=theme==='autonomy'?(resumeLastAutonomyItem?previousActiveIndex(conversationPanels.length-1):-1):theme==='competence'?(firstUnansweredIndex()<0?conversationPanels.length-1:firstUnansweredIndex()):0;
     let speakingButton=null;
     const speechSupported=typeof window.SpeechSynthesisUtterance==='function'&&'speechSynthesis' in window;
     const stopSpeaking=()=>{
@@ -545,7 +568,7 @@
     document.querySelectorAll('[data-group]').forEach(group=>{
       const kind=group.dataset.group;
       const groupAnswers=state.answers[answerThemeForGroup(group)]||{};
-      if (groupAnswers[kind]&&!Array.from(group.querySelectorAll('[data-answer]')).some(button=>button.dataset.answer===groupAnswers[kind])) {
+      if (groupAnswers[kind]&&!String(groupAnswers[kind]).split(' | ').every(value=>Array.from(group.querySelectorAll('[data-answer]')).some(button=>button.dataset.answer===value))) {
         delete groupAnswers[kind];
         migrated=true;
       }
@@ -554,13 +577,13 @@
     // Imagens simples para as respostas sim / não / não sei. As outras respostas ficam só com texto.
     // Desenhos para as respostas curtas. As respostas sem desenho ficam só com texto.
     const ANSWER_ICONS={"yes": "<circle cx=\"24\" cy=\"24\" r=\"22\" fill=\"#d9f1e3\"/><path d=\"M14 25l7 7 14-15\" fill=\"none\" stroke=\"#2f8a57\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "no": "<circle cx=\"24\" cy=\"24\" r=\"22\" fill=\"#fde3dd\"/><path d=\"M16 16l16 16M32 16 16 32\" stroke=\"#c4503d\" stroke-width=\"5\" stroke-linecap=\"round\"/>", "maybe": "<circle cx=\"24\" cy=\"24\" r=\"22\" fill=\"#ece6f7\"/><path d=\"M18 18c0-4 3-7 7-7s7 3 7 7c0 5-7 6-7 11\" fill=\"none\" stroke=\"#5a4a8a\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><circle cx=\"25\" cy=\"36\" r=\"2.8\" fill=\"#5a4a8a\"/>", "me": "<circle cx=\"24\" cy=\"15\" r=\"6.5\" fill=\"#eab68c\" stroke=\"#1d3566\" stroke-width=\"2.5\"/><path d=\"M13 42v-9c0-6 4-10 10-10h2c6 0 10 4 10 10v9\" fill=\"#3aa99d\" stroke=\"#1d3566\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>", "other": "<circle cx=\"24\" cy=\"15\" r=\"6.5\" fill=\"#eab68c\" stroke=\"#1d3566\" stroke-width=\"2.5\"/><path d=\"M13 42v-9c0-6 4-10 10-10h2c6 0 10 4 10 10v9\" fill=\"#9b86c9\" stroke=\"#1d3566\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>", "together": "<circle cx=\"15\" cy=\"15\" r=\"6.5\" fill=\"#eab68c\" stroke=\"#1d3566\" stroke-width=\"2.5\"/><path d=\"M4 42v-9c0-6 4-10 10-10h2c6 0 10 4 10 10v9\" fill=\"#3aa99d\" stroke=\"#1d3566\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><circle cx=\"33\" cy=\"15\" r=\"6.5\" fill=\"#eab68c\" stroke=\"#1d3566\" stroke-width=\"2.5\"/><path d=\"M22 42v-9c0-6 4-10 10-10h2c6 0 10 4 10 10v9\" fill=\"#9b86c9\" stroke=\"#1d3566\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>"};
-    const ANSWER_IMAGES={'telemóvel':'telemovel.svg','tablet':'tablet.svg','computador':'computador.svg','relógio inteligente':'relogio-inteligente.svg','coluna que fala':'coluna.svg','nenhum':'nenhum.svg','eu':'eu.png','a minha família':'familia.svg','os técnicos':'tecnico.svg','em casa':'casa.svg','no centro':'centro.svg','no trabalho':'trabalho.svg','na rua / transportes':'rua.svg','a falar':'falar.svg','a escrever':'escrever.svg','carregando em imagens':'actividades.png','relógio / telemóvel':'relogio.svg','horário / calendário':'Tasktime.png','alarme / temporizador':'temporizador.svg','lista com imagens':'actividades.png','ajuda de alguém':'nos.png','nada / não sei':'naosei.png','só eu':'eu.png','eu escolho':'eu.png','sem ajuda':'eu.png','juntos':'nos.png','com alguém':'nos.png','tenho ajuda':'nos.png','as duas':'nos.png','a outra pessoa':'outro.png','não sei':'naosei.png','escolher a roupa':'roupa.png','preparar a roupa':'roupa.png','vestir-me':'vestir.png'};
+    const ANSWER_IMAGES={'telemóvel':'telemovel.svg','tablet':'tablet.svg','computador':'computador.svg','relógio inteligente':'relogio-inteligente.svg','coluna que fala':'coluna.svg','nenhum':'nenhum.svg','eu':'eu.png','a minha família':'familia.svg','os técnicos':'tecnico.svg','em casa':'casa.svg','no centro':'centro.svg','no trabalho':'trabalho.svg','na rua / transportes':'rua.svg','a falar':'falar.svg','a escrever':'escrever.svg','carregando em imagens':'actividades.png','relógio / telemóvel':'relogio.svg','horário / calendário':'Tasktime.png','alarme / temporizador':'temporizador.svg','lista com imagens':'actividades.png','ajuda de alguém':'nos.png','nada / não sei':'naosei.png','só eu':'eu.png','sozinho/a':'eu.png','com outras pessoas':'nos.png','das duas formas':'eu.png+nos.png','eu escolho':'eu.png','sem ajuda':'eu.png','juntos':'nos.png','com alguém':'nos.png','tenho ajuda':'nos.png','as duas':'nos.png','a outra pessoa':'outro.png','não sei':'naosei.png','escolher a roupa':'roupa.png','preparar a roupa':'roupa.png','vestir-me':'vestir.png'};
     const answerIcon=label=>{
       const text=label.trim().toLowerCase();
       if(text==='sim')return `<span class="answer-icon icon-yes" aria-hidden="true"><svg viewBox="0 0 48 48">${ANSWER_ICONS.yes}</svg></span>`;
       if(text==='não')return `<span class="answer-icon icon-no" aria-hidden="true"><svg viewBox="0 0 48 48">${ANSWER_ICONS.no}</svg></span>`;
       const image=ANSWER_IMAGES[text]||(/não sei|depende/.test(text)?'naosei.png':'');
-      return image?`<span class="answer-icon answer-image" aria-hidden="true"><img src="../img/${image}" alt=""></span>`:'';
+      return image?`<span class="answer-icon answer-image${image.includes('+')?' answer-image-pair':''}" aria-hidden="true">${image.split('+').map(file=>`<img src="../img/${file}" alt="">`).join('')}</span>`:'';
     };
     // Baralha as respostas uma vez por pessoa (o "Não sei" fica sempre no fim) e guarda a ordem mostrada.
     const isUnsure=value=>/não sei|depende/i.test(value);
@@ -585,6 +608,11 @@
     const renderConversation=()=>{
       if(!conversationPanels.length)return;
       stopSpeaking();
+      conversationPanels.forEach(panel=>{
+        if(isActive(panel))return;
+        const group=panelGroup(panel), answerTheme=answerThemeForGroup(group);
+        if(group&&state.answers[answerTheme]?.[group.dataset.group]){delete state.answers[answerTheme][group.dataset.group];save();}
+      });
       const intro=$('friendIntro');
       if(intro)intro.hidden=conversationIndex>=0;
       conversationPanels.forEach((panel,index)=>{
@@ -603,11 +631,12 @@
       const answers=$('conversationAnswers');
       if(answerDock&&answers){
         answerDock.hidden=conversationIndex<0||!activeGroup;
-        answers.innerHTML=answerDock.hidden?'':orderedOptions(activeGroup).map(option=>{const label=option.textContent.trim();const icon=answerIcon(label);return `<button type="button" class="answer-choice${icon?' has-icon':''}" data-conversation-answer="${esc(option.dataset.answer)}" aria-pressed="${String(selectedValues(activeGroup).includes(option.dataset.answer))}">${icon}<span>${esc(label)}</span></button>`;}).join('');
+        answers.innerHTML=answerDock.hidden?'':orderedOptions(activeGroup).map(option=>{const label=option.textContent.trim();const icon=option.dataset.img?`<span class="answer-icon answer-image" aria-hidden="true"><img src="${esc(option.dataset.img)}" alt=""></span>`:answerIcon(label);return `<button type="button" class="answer-choice${icon?' has-icon':''}" data-conversation-answer="${esc(option.dataset.answer)}" aria-pressed="${String(selectedValues(activeGroup).includes(option.dataset.answer))}">${icon}<span>${esc(label)}</span></button>`;}).join('');
         answers.dataset.count=activeGroup?String(activeGroup.querySelectorAll('[data-answer]').length):'0';
       }
       $('themeProgress').hidden=conversationIndex<0;
-      const stepNumber=stepOffset+Math.min(conversationIndex+1,conversationPanels.length);
+      // as perguntas de seguimento não contam como um passo novo
+      const stepNumber=stepOffset+Math.max(1,conversationPanels.slice(0,conversationIndex+1).filter(panel=>!panel.dataset.followupOf).length);
       $('themeProgress').innerHTML=`${Array.from({length:totalConversationSteps},(_,i)=>`<span class="v2-dot${i<stepNumber-1?' done':i===stepNumber-1?' now':''}"></span>`).join('')}<span class="v2-sr">${stepNumber} de ${totalConversationSteps}</span>`;
       $('back').textContent=conversationIndex>0?'← Resposta anterior':conversationIndex===0?(theme==='autonomy'?'← Apresentação':'← Voltar'):'← Voltar';
       $('continue').textContent=conversationIndex<0?'Vamos!':'Continuar →';
@@ -679,7 +708,7 @@
         advanceTimer=window.setTimeout(()=>{
           const currentIndex=conversationIndex;
           let nextIndex=firstUnansweredIndex(currentIndex+1);
-          if(nextIndex<0)nextIndex=currentIndex<conversationPanels.length-1?currentIndex+1:firstUnansweredIndex();
+          if(nextIndex<0){const following=nextActiveIndex(currentIndex+1);nextIndex=following>=0?following:firstUnansweredIndex();}
           conversationIndex=nextIndex<0?conversationPanels.length-1:nextIndex;
           renderConversation();
         },700);
@@ -697,7 +726,7 @@
       if(conversationPanels.length){
         if(conversationIndex<0){const nextItem=firstUnansweredIndex();conversationIndex=nextItem<0?conversationPanels.length-1:nextItem;renderConversation();return;}
         const currentGroup=conversationPanels[conversationIndex]?.querySelector('[data-group]');
-        if(isMulti(currentGroup)&&answerForGroup(currentGroup)&&conversationIndex<conversationPanels.length-1){conversationIndex++;renderConversation();return;}
+        if(isMulti(currentGroup)&&answerForGroup(currentGroup)&&nextActiveIndex(conversationIndex+1)>=0){conversationIndex=nextActiveIndex(conversationIndex+1);renderConversation();return;}
         if(isConversationComplete()&&conversationIndex===conversationPanels.length-1)go(next);
       } else go(next);
     };
@@ -705,7 +734,7 @@
     $('back').onclick=()=>{
       stopSpeaking();
       window.clearTimeout(advanceTimer);
-      if(conversationPanels.length&&conversationIndex>0){conversationIndex--;renderConversation();return;}
+      if(conversationPanels.length&&conversationIndex>0){conversationIndex=Math.max(0,previousActiveIndex(conversationIndex-1));renderConversation();return;}
       if(conversationPanels.length&&theme==='autonomy'&&conversationIndex===0){conversationIndex=-1;renderConversation();return;}
       if(conversationPanels.length&&theme==='competence'&&conversationIndex===0){go('autonomy.html?resume=last');return;}
       go(theme==='autonomy'?'monitorizacao.html':({competence:'autonomy.html',relatedness:'competence.html',tools:'competence.html'}[theme]));
@@ -745,10 +774,25 @@
   if(page==='setup'){
     const s0=state.setup||{};
     $('setupCode').value=s0.participantCode||''; $('setupGroup').value=s0.group||''; $('setupFacilitator').value=s0.facilitator||''; $('setupPlace').value=s0.place||''; $('setupDevice').value=s0.device||'';
-    $('setupForm').onsubmit=event=>{
+    let forceCode='';
+    const showCheck=(html,kind)=>{const box=$('setupCheck');box.innerHTML=html;box.className='setup-check '+(kind||'');box.hidden=!html;};
+    $('setupCode').oninput=()=>{forceCode='';showCheck('');};
+    $('setupForm').onsubmit=async event=>{
       event.preventDefault();
-      const code=$('setupCode').value.trim();
+      const norm=window.OMT?.normCode||(v=>String(v||'').trim().toUpperCase().replace(/\s+/g,''));
+      const code=norm($('setupCode').value);
+      $('setupCode').value=code;
       if(!code){$('setupError').hidden=false;$('setupCode').focus();return;}
+      $('setupError').hidden=true;
+      // o código tem de ser único: primeiro neste computador, depois no Google Sheets (outros computadores)
+      if(window.OMT?.codeUsedHere(code,state.sessionId)){showCheck(`O código <b>${esc(code)}</b> já foi usado neste computador. Cada participante tem de ter um código diferente. (Se é a mesma pessoa a repetir, apaga primeiro a sessão antiga na Área da equipa.)`,'bad');$('setupCode').focus();return;}
+      if(forceCode!==code&&window.OMT?.sendingOn()){
+        const submit=$('setupForm').querySelector('[type=submit]');submit.disabled=true;showCheck('A confirmar no Google Sheets…','');
+        const used=await window.OMT.codeUsedInSheets(code);submit.disabled=false;
+        if(used===true){showCheck(`O código <b>${esc(code)}</b> já existe no Google Sheets (foi usado noutro computador). Escolhe outro código.`,'bad');$('setupCode').focus();return;}
+        if(used===null){forceCode=code;showCheck(`Não foi possível confirmar no Google Sheets (sem internet?). Confirma que <b>${esc(code)}</b> não foi usado noutro computador e carrega outra vez em "Começar" para usar mesmo assim.`,'warn');return;}
+        showCheck('');
+      }
       state.setup={participantCode:code,group:$('setupGroup').value.trim(),facilitator:$('setupFacilitator').value.trim(),place:$('setupPlace').value,device:$('setupDevice').value};
       save(); writeRecord({}); go('../fase1.html');
     };

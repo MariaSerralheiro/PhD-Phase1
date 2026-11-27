@@ -285,3 +285,35 @@ body.v2 .answer-icon.answer-image img, body.v2 .bubble-pic { mix-blend-mode:mult
 .assent-choice .answer-icon { width:60px; height:60px; } .assent-choice svg { width:100%; height:100%; }
 .pause-overlay-box .v2-back { margin-top:6px; font-size:16px; }
 @media (max-width:700px) { .assent-card { grid-template-columns:1fr; justify-items:center; text-align:center; } .assent-pic { width:110px; } }
+
+/* "Das duas formas": duas imagens lado a lado */
+body.v2 .conversation-answer-dock .answer-choice .answer-icon.answer-image-pair { display:flex; width:auto; gap:2px; }
+body.v2 .answer-image-pair img { width:clamp(36px,6vh,54px); height:clamp(36px,6vh,54px); object-fit:contain; }
+
+/* nada pode encolher por cima de outra coisa (evita sobreposições em ecrãs baixos) */
+body.v2 .conversation-content > * { flex-shrink:0; }
+/* "Obrigado por me contares!" numa linha pequena, sem tapar as respostas */
+body.v2 .friend-reply { display:flex !important; align-items:center; gap:10px; margin-top:12px; }
+body.v2 .friend-reply[hidden] { display:none !important; }
+body.v2 .friend-reply .friend-avatar, body.v2 .friend-reply .speak-button, body.v2 .friend-reply strong { display:none !important; }
+body.v2 .friend-reply .chat-bubble.friend-bubble { padding:8px 18px; border-radius:999px; box-shadow:none; }
+body.v2 .friend-reply .chat-bubble.friend-bubble::before { display:none; }
+body.v2 .friend-reply .chat-bubble p { margin:0; font-size:clamp(17px,2vw,20px) !important; }
+
+/* "Em que atividades?": muitas opções (as do horário da pessoa) em mosaicos mais pequenos */
+body.v2 .conversation-answer-dock .answer-grid:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"],[data-count="11"],[data-count="12"],[data-count="13"],[data-count="14"],[data-count="15"],[data-count="16"]) { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+body.v2 .conversation-answer-dock .answer-grid:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"],[data-count="11"],[data-count="12"],[data-count="13"],[data-count="14"],[data-count="15"],[data-count="16"]) .answer-choice { min-height:clamp(58px,9vh,80px); padding:6px; gap:4px; font-size:clamp(14px,1.5vw,16px); }
+body.v2 .conversation-answer-dock .answer-grid:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"],[data-count="11"],[data-count="12"],[data-count="13"],[data-count="14"],[data-count="15"],[data-count="16"]) .answer-icon { width:clamp(28px,4.5vh,40px); height:clamp(28px,4.5vh,40px); }
+body.v2 .followup .bubble-pic { display:none; }
+@media (max-width:700px) {
+  body.v2 .conversation-answer-dock .answer-grid:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"],[data-count="11"],[data-count="12"],[data-count="13"],[data-count="14"],[data-count="15"],[data-count="16"]) { grid-template-columns:1fr 1fr; }
+  body.v2 .conversation-answer-dock .answer-grid:is([data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"],[data-count="11"],[data-count="12"],[data-count="13"],[data-count="14"],[data-count="15"],[data-count="16"]) .answer-choice { flex-direction:row; justify-content:flex-start; text-align:left; min-height:48px; }
+}
+
+/* Preparar sessão: aviso de código repetido */
+.setup-hint { color:#5b5873; font-weight:600; font-size:13px; }
+.setup-check { margin:0; padding:10px 14px; border-radius:12px; background:#f4f0fc; color:#1d3566; font-weight:600; }
+.setup-check.bad { background:#fde3dd; color:#8a2a1c; border:2px solid #f1b5aa; }
+.setup-check.warn { background:#fff3dc; color:#6b4a00; border:2px solid #efb247; }
+.setup-check[hidden] { display:none; }
+.setup-form { gap:10px; } .setup-page { gap:10px; }

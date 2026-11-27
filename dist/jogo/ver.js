@@ -75,11 +75,11 @@
   const ALEX = [
     ['Autonomia', [
       ['autonomy','usual','Pode escolher uma atividade (depois do almoço)','pos'],
-      ['autonomy','notChoosingTime','Alguém escolhe por ele/a a hora de se vestir','neg'],
+      ['autonomy','notChoosingTime','Outras pessoas escolhem a hora das suas atividades','neg','notChoosingTimeWhich'],
       ['autonomy','preferred','Gostava de escolher mais coisas','pref']]],
     ['Competência', [
       ['competence','usual','Consegue preparar a roupa','pos'],
-      ['competence','timeDifficulty','É difícil saber quanto tempo tem para se vestir','neg'],
+      ['competence','timeDifficulty','É difícil saber quanto tempo tem para fazer as coisas','neg','timeDifficultyWhich'],
       ['competence','preferred','Ajuda que gostava de ter para se vestir','pref']]],
     ['Relações', [
       ['relatedness','company','Fazer atividades com outras pessoas','pref'],
@@ -96,14 +96,15 @@
   };
   const alexMarkup = r => {
     const a = r.answers || {};
-    return `<div class="alex">${ALEX.map(([need, items]) => `<section><h4>${need}</h4>${items.map(([t, g, label, kind]) => {
+    return `<div class="alex">${ALEX.map(([need, items]) => `<section><h4>${need}</h4>${items.map(([t, g, label, kind, follow]) => {
       const value = a[t]?.[g];
       const q = `<span class="alex-q">${esc(label)}${kind === 'neg' ? ' <small class="neg">frase difícil</small>' : ''}</span>`;
       if (!value) return `<div class="alex-row">${q}<span class="ans none">—</span></div>`;
       const [cls, txt] = reading(value, kind);
       const v = SHORT[value] || value;
       const src = kind === 'pref' ? imgFor(value) : '';
-      return `<div class="alex-row">${q}<span class="ans">${src ? `<img src="${esc(src)}" alt="">` : ''}<b>${esc(v)}</b>${txt ? ` <span class="need ${cls}">${txt}</span>` : ''}</span></div>`;
+      const which = follow && a[t]?.[follow] ? `<span class="which">Em que atividades: ${a[t][follow].split(' | ').map(x => { const im = imgFor(x); return `<span class="chip">${im ? `<img src="${esc(im)}" alt="">` : ''}${esc(x)}</span>`; }).join('')}</span>` : '';
+      return `<div class="alex-row">${q}<span class="ans">${src ? `<img src="${esc(src)}" alt="">` : ''}<b>${esc(v)}</b>${txt ? ` <span class="need ${cls}">${txt}</span>` : ''}</span>${which}</div>`;
     }).join('')}</section>`).join('')}
     <p class="legend"><span class="need good">● satisfeita</span> <span class="need low">● menos satisfeita</span> <span class="need unknown">? não sabe</span> — leitura simples por pergunta, não é uma pontuação. Nas "frases difíceis", "Sim" quer dizer necessidade menos satisfeita.</p></div>`;
   };

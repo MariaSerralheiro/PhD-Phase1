@@ -7,6 +7,8 @@
   <title>Preparar sessão · O meu tempo</title>
   <link rel="stylesheet" href="jogo.css">
   <link rel="stylesheet" href="jogo-v2.css">
+  <script src="config.js"></script>
+  <script src="dados.js"></script>
   <script src="jogo.js" defer></script>
 </head>
 <!-- Ecrã da EQUIPA: preencher antes de dar o aparelho ao participante. Não escrever nomes. -->
@@ -15,12 +17,13 @@
     <h1>Preparar a sessão</h1>
     <p class="setup-note">Ecrã da equipa. Preenche antes de dar o aparelho ao participante. <strong>Não escrevas nomes</strong> — usa só códigos.</p>
     <form id="setupForm" class="setup-form" autocomplete="off">
-      <label>Código do participante <span class="req">*</span><input id="setupCode" required maxlength="20" placeholder="ex.: P01"></label>
+      <label><span>Código do participante <span class="req">*</span> <small class="setup-hint">(único: cada participante tem um código diferente)</small></span><input id="setupCode" required maxlength="20" placeholder="ex.: P01" autocapitalize="characters"></label>
       <label>Grupo / sessão<input id="setupGroup" maxlength="30" placeholder="ex.: G1-sessão1"></label>
       <label>Facilitador/a (iniciais)<input id="setupFacilitator" maxlength="10" placeholder="ex.: MS"></label>
       <label>Local<select id="setupPlace"><option value="">—</option><option>Centro / instituição</option><option>Casa</option><option>Outro</option></select></label>
       <label>Aparelho usado<select id="setupDevice"><option value="">—</option><option>Tablet</option><option>Computador</option><option>Telemóvel</option></select></label>
       <p id="setupError" class="setup-error" hidden>Escreve o código do participante.</p>
+      <p id="setupCheck" class="setup-check" hidden></p>
       <div class="v2-actions"><a class="v2-back" href="equipa.html">← Área da equipa</a><button class="v2-next" type="submit">Começar com o participante →</button></div>
     </form>
   </main>
