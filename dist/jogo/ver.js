@@ -20,7 +20,11 @@
     'carregando em imagens':'actividades.png','ajuda para escolher a roupa':'roupa.png','ajuda para preparar a roupa':'roupa.png',
     'ajuda para me vestir':'vestir.png','prefiro vestir-me sem ajuda':'eu.png','gosto de algumas atividades com alguém':'nos.png',
     'prefiro fazer atividades só':'eu.png','gosto das duas maneiras':'nos.png','quero escolher eu':'eu.png',
-    'gostamos de decidir juntos':'nos.png','prefiro que a outra pessoa escolha':'outro.png'
+    'gostamos de decidir juntos':'nos.png','prefiro que a outra pessoa escolha':'outro.png',
+    'os técnicos':'tecnico.svg','um alarme':'temporizador.svg','o relógio':'relogio.svg','a televisão':'entretenimento.png',
+    'a hora das refeições':'almocar.png','eu sei sozinho/a':'eu.png','descansar':'dormir.png','ver televisão':'entretenimento.png',
+    'passear':'rua.svg','estar com a família':'familia.svg','estar com amigos':'nos.png','tarefas de casa':'limpar.png','outra coisa':'outra.svg',
+    'eu escolho':'eu.png','escolhemos juntos':'nos.png','outra pessoa escolhe':'outro.png'
   };
   const imgFor = (name, image) => {
     if (image) return image;
@@ -94,6 +98,16 @@
     if (kind === 'neg') return v === 'Sim' ? ['low','● menos satisfeita'] : ['good','● satisfeita'];
     return ['', ''];
   };
+  // Perguntas de controlo (resposta óbvia "Não"): dois "Sim" = ler as respostas do Alex com cuidado.
+  const CONTROL_ITEMS = [['autonomy','controlMoon','Almoça na lua?'],['competence','controlFly','Consegue voar?']];
+  const controlMarkup = a => {
+    const vals = CONTROL_ITEMS.map(([t, g]) => a[t]?.[g] || '');
+    if (!vals.some(Boolean)) return '';
+    const yes = vals.filter(v => v === 'Sim').length;
+    return `<section class="control"><h4>Perguntas de controlo <small>(resposta esperada: Não)</small></h4>${CONTROL_ITEMS.map(([t, g, label], i) =>
+      `<div class="alex-row"><span class="alex-q">${esc(label)}</span><span class="ans"><b>${esc(SHORT[vals[i]] || vals[i] || '—')}</b>${vals[i] === 'Sim' ? ' <span class="need low">● disse Sim</span>' : ''}</span></div>`).join('')}
+      ${yes === 2 ? '<p class="banner warn">Disse "Sim" às duas perguntas de controlo: pode estar a concordar com tudo. Ler as outras respostas com cuidado.</p>' : ''}</section>`;
+  };
   const alexMarkup = r => {
     const a = r.answers || {};
     return `<div class="alex">${ALEX.map(([need, items]) => `<section><h4>${need}</h4>${items.map(([t, g, label, kind, follow]) => {
@@ -106,16 +120,28 @@
       const which = follow && a[t]?.[follow] ? `<span class="which">Em que atividades: ${a[t][follow].split(' | ').map(x => { const im = imgFor(x); return `<span class="chip">${im ? `<img src="${esc(im)}" alt="">` : ''}${esc(x)}</span>`; }).join('')}</span>` : '';
       return `<div class="alex-row">${q}<span class="ans">${src ? `<img src="${esc(src)}" alt="">` : ''}<b>${esc(v)}</b>${txt ? ` <span class="need ${cls}">${txt}</span>` : ''}</span>${which}</div>`;
     }).join('')}</section>`).join('')}
+    ${controlMarkup(a)}
     <p class="legend"><span class="need good">● satisfeita</span> <span class="need low">● menos satisfeita</span> <span class="need unknown">? não sabe</span> — leitura simples por pergunta, não é uma pontuação. Nas "frases difíceis", "Sim" quer dizer necessidade menos satisfeita.</p></div>`;
   };
 
   // ---------- ferramentas ----------
-  const TOOLS = [['usual','O que usa agora para organizar o dia'],['devices','Aparelhos que tem ou usa'],['deviceControl','Quem decide o que tem no telemóvel/tablet'],['helpPlaces','Onde precisa de mais ajuda com o tempo'],['futureDevice','Onde gostava de falar com o Alex (no futuro)'],['talkMode','Como gostava de falar com o Alex']];
+  const TOOLS = [['timeGivers','Quem ou o quê avisa que está na hora de mudar'],['usual','O que usa agora para organizar o dia'],['devices','Aparelhos que tem ou usa'],['deviceControl','Quem decide o que tem no telemóvel/tablet'],['helpPlaces','Onde precisa de mais ajuda com o tempo'],['futureDevice','Onde gostava de falar com o Alex (no futuro)']];
   const toolsMarkup = r => {
     const t = r.answers?.tools || {};
     if (!Object.keys(t).length) return '<p class="empty">Sem respostas.</p>';
     return `<div class="tools">${TOOLS.map(([g, label]) => `<div class="tool-row"><span class="tool-q">${esc(label)}</span><span class="chips">${
       (t[g] || '').split(' | ').filter(Boolean).map(v => { const src = imgFor(v); return `<span class="chip">${src ? `<img src="${esc(src)}" alt="">` : ''}${esc(v)}</span>`; }).join('') || '<span class="ans none">—</span>'
+    }</span></div>`).join('')}</div>`;
+  };
+
+  // ---------- fim de semana ----------
+  const WEEKEND = [['different','O fim de semana é diferente do dia que montou?'],['activities','O que faz ao fim de semana'],['whoChooses','Quem escolhe o que faz ao fim de semana']];
+  const WEEKEND_SHORT = { 'Diferente':'Sim, é diferente', 'Igual':'Não, é igual', 'Depende / não sei':'Não sei' };
+  const weekendMarkup = r => {
+    const w = r.answers?.weekend || {};
+    if (!Object.keys(w).length) return '<p class="empty">Sem respostas.</p>';
+    return `<div class="tools">${WEEKEND.map(([g, label]) => `<div class="tool-row"><span class="tool-q">${esc(label)}</span><span class="chips">${
+      (w[g] || '').split(' | ').filter(Boolean).map(v => { const src = imgFor(v); return `<span class="chip">${src ? `<img src="${esc(src)}" alt="">` : ''}${esc(WEEKEND_SHORT[v] || v)}</span>`; }).join('') || '<span class="ans none">—</span>'
     }</span></div>`).join('')}</div>`;
   };
 
@@ -125,8 +151,10 @@
     obs: { key:'obsForm', title:'Observação do facilitador', who:'Quem conduziu a atividade', when:'No fim da sessão (2 minutos)', fields:[
       { id:'horario', label:'Montar o horário', type:'radio', options:HOW },
       { id:'duracoes', label:'Dizer quanto tempo demora', type:'radio', options:HOW },
+      { id:'duracoes_como', label:'Para o tempo, guiou-se mais por…', type:'radio', options:['Os minutos','Os exemplos (ex.: lavar os dentes)','Os dois','Não deu para ver'] },
       { id:'imprevisto', label:'Ficaste sem tempo (imprevisto)', type:'radio', options:HOW },
       { id:'conversa_alex', label:'Conversa com o Alex', type:'radio', options:HOW },
+      { id:'fim_de_semana', label:'Perguntas do fim de semana', type:'radio', options:HOW },
       { id:'ferramentas', label:'Ferramentas e aparelhos', type:'radio', options:HOW },
       { id:'leitura', label:'Como leu as perguntas', type:'radio', options:['Leu sozinho/a','Usou "Ouvir"','Alguém leu','Não sei'] },
       { id:'ajuda_de_outros', label:'Alguém respondeu ou sugeriu respostas por ele/a?', type:'radio', options:['Não','Sim, às vezes','Sim, muitas vezes'] },
@@ -189,5 +217,5 @@
     return rows.slice(1).filter(r => r[j]).map(r => JSON.parse(r[j].replace(/^'/, '')));
   };
 
-  window.OMTVer = { esc, fmt, dayMarkup, monitoringMarkup, alexMarkup, toolsMarkup, FORMS, formDone, formMarkup, readForm, imgFor, recordsFromFile };
+  window.OMTVer = { esc, fmt, dayMarkup, monitoringMarkup, alexMarkup, weekendMarkup, toolsMarkup, FORMS, formDone, formMarkup, readForm, imgFor, recordsFromFile };
 })();

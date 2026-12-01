@@ -21,7 +21,7 @@
     <div id="status"></div>
     <div class="team-nav" style="margin-top:8px">
       <button id="sendNow" class="btn" type="button">↑ Enviar agora para o Google Sheets</button>
-      <button id="exportCsv" class="btn" type="button">⬇ Exportar CSV</button>
+      <button id="exportCsv" class="btn" type="button">⬇ Exportar CSV (um ficheiro por folha)</button>
       <button id="exportJson" class="btn" type="button">⬇ Exportar JSON (cópia completa)</button>
     </div>
     <div id="cards" class="cards"></div>
@@ -65,7 +65,12 @@
     };
     const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
     const markExported = () => { const now = new Date().toISOString(); const recs = OMT.read(); recs.forEach(r => r.exportedAt = now); OMT.write(recs); render(); };
-    document.getElementById('exportCsv').onclick = () => { download(`o-meu-tempo_${stamp()}.csv`, OMT.toCsv(OMT.read()), 'text/csv;charset=utf-8'); markExported(); };
+    document.getElementById('exportCsv').onclick = () => {
+      // um ficheiro CSV por folha (o navegador pode pedir autorização para descarregar vários ficheiros)
+      const recs = OMT.read(), st = stamp();
+      [...Object.keys(OMT.TABLES), 'dicionario'].forEach((name, i) => setTimeout(() => download(`o-meu-tempo_${st}_${name}.csv`, OMT.toCsv(recs, name), 'text/csv;charset=utf-8'), i * 400));
+      markExported();
+    };
     document.getElementById('exportJson').onclick = () => { download(`o-meu-tempo_${stamp()}.json`, JSON.stringify(OMT.read(), null, 2), 'application/json'); markExported(); };
     let sending = false;
     const sendAll = async () => {

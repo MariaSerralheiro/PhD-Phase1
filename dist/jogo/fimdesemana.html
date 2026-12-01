@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fim de semana · O meu tempo</title>
+  <link rel="stylesheet" href="jogo.css">
+  <link rel="stylesheet" href="jogo-v2.css">
+  <script src="jogo.js" defer></script>
+</head>
+<body class="v2" data-page="theme" data-theme="weekend">
+  <main class="game-page">
+  <div class="theme-layout conversation-layout">
+    <section class="planner-panel theme-content conversation-content">
+      <p class="conversation-progress" id="themeProgress" aria-live="polite"></p>
+            <div class="conversation-items">
+        <!-- Fim de semana: 3 perguntas curtas para comparar com o dia no centro (sobretudo quem escolhe). Não mudes data-answer nem data-group. -->
+        <section class="conversation-panel" data-conversation-step="0" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/casa.svg" alt=""><p><span class="emo" aria-hidden="true">🏠</span> Ao fim de semana, o meu dia é diferente dos outros dias.</p><p>E o teu fim de semana, é diferente do dia que fizeste?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="different">
+            <button type="button" class="answer-choice" data-answer="Diferente" aria-pressed="false">Sim</button>
+            <button type="button" class="answer-choice" data-answer="Igual" aria-pressed="false">Não</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <section class="conversation-panel" data-conversation-step="1" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/actividades.png" alt=""><p><span class="emo" aria-hidden="true">☀️</span> Ao fim de semana, gosto de passear e de estar com a minha família.</p><p>E tu, o que fazes ao fim de semana?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que uma.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="activities" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Descansar" data-img="../img/dormir.png" aria-pressed="false">Descansar</button>
+            <button type="button" class="answer-choice" data-answer="Ver televisão" data-img="../img/entretenimento.png" aria-pressed="false">Ver televisão</button>
+            <button type="button" class="answer-choice" data-answer="Passear" data-img="../img/rua.svg" aria-pressed="false">Passear</button>
+            <button type="button" class="answer-choice" data-answer="Estar com a família" data-img="../img/familia.svg" aria-pressed="false">Estar com a família</button>
+            <button type="button" class="answer-choice" data-answer="Estar com amigos" data-img="../img/nos.png" aria-pressed="false">Estar com amigos</button>
+            <button type="button" class="answer-choice" data-answer="Tarefas de casa" data-img="../img/limpar.png" aria-pressed="false">Tarefas de casa</button>
+            <button type="button" class="answer-choice" data-answer="Outra coisa" data-img="../img/outra.svg" aria-pressed="false">Outra coisa</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <section class="conversation-panel" data-conversation-step="2" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/Taskwhere.png" alt=""><p><span class="emo" aria-hidden="true">🙋</span> Ao fim de semana, às vezes sou eu que escolho o que faço.</p><p>E tu, quem escolhe o que fazes ao fim de semana?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="whoChooses">
+            <button type="button" class="answer-choice" data-answer="Eu escolho" aria-pressed="false">Eu escolho</button>
+            <button type="button" class="answer-choice" data-answer="Escolhemos juntos" aria-pressed="false">Juntos</button>
+            <button type="button" class="answer-choice" data-answer="Outra pessoa escolhe" aria-pressed="false">A outra pessoa</button>
+            <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+          <div class="friend-line friend-reply" data-friend-reply aria-live="polite" hidden><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">💛</span> Obrigado por me contares!</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a resposta do Alex"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+        </section>
+      </div>
+      <div class="conversation-answer-dock" id="conversationAnswerDock" hidden>
+        <div class="answer-grid" id="conversationAnswers" role="group" aria-label="Escolhe uma resposta"></div>
+      </div>
+      <div class="theme-actions"><button id="back" class="text-button" type="button">← Voltar</button><button id="continue" class="game-button" type="button">Continuar →</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

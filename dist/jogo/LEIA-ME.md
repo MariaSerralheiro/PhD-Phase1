@@ -122,18 +122,26 @@ Só no navegador do aparelho (localStorage). Nada é enviado pela internet. Quem
 ## Retirar consentimento
 Na `equipa.html`, "Apagar" a sessão desse código. Se já tinha sido exportada, apagar também as linhas desse código nos ficheiros guardados.
 
-## Colunas do CSV (principais)
-`sessao, codigo, grupo, facilitador, local, aparelho, assentimento, inicio, fim, estado` (em todas as linhas) e depois `seccao, item, resposta`. Secções: `horario`, `monitorizacao`, `autonomia`, `competencia`, `relacoes`, `ferramentas`, `pausa`, `parou`, `observacao_facilitador`, `ficha_profissional`.
-
+## Dados: folhas do Google Sheets e ficheiros CSV (desde 1 dez 2026)
+Uma folha (ou um ficheiro CSV) por tipo de dado. A 1.ª e 2.ª coluna são sempre `sessao` e `codigo`.
+- `sessoes`: versao, grupo, facilitador, local, aparelho, assentimento, inicio, fim, duracao_min, estado, parou_em, n_pausas, pausas_s, controlo_sim, controlo_respondidas, atualizado (+ recebido e json no Google Sheets).
+- `horario`: periodo, posicao, atividade, tipo (fixa / escolhida / outra), duracao, duracao_ord (1 = 5 min … 6 = mais de 1 hora), duracao_min ("Mais de 1 hora" e "Não sei" ficam vazios).
+- `imprevistos`: n, atividade, do_horario (1/0), atividade_seguinte, primeira_escolha, escolha_final, n_mudancas, tempo_resposta_ms.
+- `respostas`: item (código único, ex. `AUT_NEG`, `CTRL_LUA`, `FDS_QUEM`), tema, sentido (positivo / negativo / controlo / preferência), resposta, codigo_resposta (1 / 0 / …; vazio = Não sei), n_escolhidas, primeira_resposta, posicao_escolhida, n_opcoes, ordem_mostrada, n_mudancas, tempo_resposta_ms.
+- `opcoes`: item, opcao, escolhida (1/0) — perguntas de escolha múltipla. Nas perguntas "Em que atividades…?" as opções são as atividades do horário da pessoa.
+- `observacao` e `ficha_profissional`: uma coluna por pergunta da ficha.
+- `dicionario`: texto de cada pergunta e significado dos códigos.
+O tempo de resposta conta desde que a pergunta aparece até ao primeiro toque numa resposta. `n_mudancas` = quantas vezes mudou de resposta (ou tirou uma opção).
+Versão do jogo: `const OMT_VERSION` no início de `jogo.js`. Muda a data sempre que mudares perguntas.
 
 ## ENVIO PARA O GOOGLE SHEETS (atualização)
 Os dados podem ser enviados automaticamente para uma folha Google da investigação. Configuração: ver `../../recolha-google-sheets/LEIA-ME-GOOGLE-SHEETS.md` e preencher `config.js` (URL `/exec` + chave secreta).
 - Envio: no fim do jogo, quando alguém escolhe "Agora não", ao abrir a Área da equipa, ao preencher as fichas, e com o botão "Enviar agora".
 - Sem internet: fica guardado no computador e aparece "⚠ Por enviar". Nada se perde.
-- Reenviar substitui as linhas da sessão (não duplica). Folhas criadas: `respostas` (igual ao CSV) e `sessoes` (uma linha por sessão + cópia JSON).
+- Reenviar substitui as linhas da sessão (não duplica). Folhas criadas: ver "Dados: folhas do Google Sheets e ficheiros CSV".
 - Ficheiros: `config.js` (configuração), `dados.js` (linhas e envio, usado pelo jogo e pela Área da equipa).
 - Com o envio ligado, no fim do dia basta confirmar na Área da equipa "✔ Todas as sessões estão no Google Sheets" e depois apagar as sessões do computador do centro.
-- Retirar consentimento: apagar a sessão na Área da equipa E as linhas desse código no Google Sheets.
+- Retirar consentimento: apagar a sessão na Área da equipa E as linhas desse código em todas as folhas do Google Sheets.
 
 ## ÁREA DA EQUIPA (nova versão)
 - `equipa.html` — um cartão por participante: estado, o que falta (observação, ficha do profissional) e se já está no Google Sheets. **Abrir →** leva à página do participante.
@@ -153,7 +161,7 @@ A **observação do facilitador** e a **ficha do profissional** já não estão 
 - Competência (`timeDifficulty`): "Às vezes é difícil para mim saber quanto tempo tenho para fazer as coisas. E para ti, também é difícil?" → se **Sim**: "Em que atividades é difícil saber quanto tempo tens?" (`timeDifficultyWhich`)
 - As opções são as atividades do horário da própria pessoa (incluindo acordar, refeições, dormir), sem repetir, + "Não sei". Pode escolher várias.
 - Se mudar a resposta de "Sim" para "Não", a resposta de seguimento é apagada. As perguntas de seguimento não contam como passo novo (continua "9 perguntas").
-- No CSV: linhas com `item` = `notChoosingTimeWhich` / `timeDifficultyWhich` e as atividades separadas por ` | `.
+- Nos dados: `item` = `AUT_NEG_QUAIS` / `COMP_NEG_QUAIS` na folha `respostas`, e uma linha por atividade na folha `opcoes`.
 - Impressão: as páginas da equipa imprimem com cores e com as 3 colunas em A4 (mesmo sem "gráficos de fundo").
 
 ## Código do participante único

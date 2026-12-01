@@ -4,6 +4,6 @@
 // 3. Cola aqui a mesma chave secreta que puseste no Apps Script (TOKEN)
 // Se sheetsUrl ficar vazio, os dados ficam só no computador (podes exportar CSV na Área da equipa).
 window.OMT_CONFIG = {
-  sheetsUrl: 'https://script.google.com/macros/s/AKfycbwJ2-el2GwPTI6C-nehFinZYiwAyEHZhQtSdRPyUjlg9wg7zbwZrLtoMwxXSNZYeyk38Q/exec',
+  sheetsUrl: 'https://script.google.com/macros/s/AKfycbwJ_3CBhmdfzv99pluqd1D4hRIM8QGMiS8mkBPrf5z6BhvclYwvOmIJhOKajqdlz_k2gA/exec',
   token: 'phase1TM'
 };

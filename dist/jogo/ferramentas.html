@@ -15,6 +15,22 @@
       <p class="conversation-progress" id="themeProgress" aria-live="polite"></p>
       <div class="conversation-items">
         <!-- Ferramentas e aparelhos. Em todas pode escolher-se mais do que uma resposta (data-multi). Não mudes data-answer nem data-group. -->
+        <!-- 0. Quem ou o quê avisa que está na hora de mudar de atividade ("time-givers", parte da monitorização) -->
+        <section class="conversation-panel" data-conversation-step="tg" hidden>
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/relogio.svg" alt=""><p><span class="emo" aria-hidden="true">🔔</span> No meu dia, há coisas que me avisam que está na hora de mudar de atividade. Por exemplo, um alarme.</p><p>E a ti, quem ou o quê te avisa?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que uma.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid" data-group="timeGivers" data-multi="true" data-fixed-order="true">
+            <button type="button" class="answer-choice" data-answer="Uma campainha" aria-pressed="false">Uma campainha</button>
+            <button type="button" class="answer-choice" data-answer="Os técnicos" data-img="../img/tecnico.svg" aria-pressed="false">Os técnicos</button>
+            <button type="button" class="answer-choice" data-answer="A minha família" data-img="../img/familia.svg" aria-pressed="false">A minha família</button>
+            <button type="button" class="answer-choice" data-answer="Um alarme" data-img="../img/temporizador.svg" aria-pressed="false">Um alarme</button>
+            <button type="button" class="answer-choice" data-answer="O relógio" data-img="../img/relogio.svg" aria-pressed="false">O relógio</button>
+            <button type="button" class="answer-choice" data-answer="A televisão" data-img="../img/entretenimento.png" aria-pressed="false">A televisão</button>
+            <button type="button" class="answer-choice" data-answer="A hora das refeições" data-img="../img/almocar.png" aria-pressed="false">A hora das refeições</button>
+            <button type="button" class="answer-choice" data-answer="Eu sei sozinho/a" data-img="../img/eu.png" aria-pressed="false">Eu sei sozinho/a</button>
+            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
         <!-- 1. O que usa agora para organizar o dia -->
         <section class="conversation-panel" data-conversation-step="0" hidden>
           <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/relogio.svg" alt=""><p><span class="emo" aria-hidden="true">⌚</span> Eu uso um relógio para saber as horas.</p><p><span class="emo" aria-hidden="true">🙈</span> Às vezes esqueço-me de olhar para ele.</p><p>E tu, o que usas para organizar o teu dia?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
@@ -73,17 +89,6 @@
             <button type="button" class="answer-choice" data-answer="Computador" aria-pressed="false">Computador</button>
             <button type="button" class="answer-choice" data-answer="Relógio inteligente" aria-pressed="false">Relógio inteligente</button>
             <button type="button" class="answer-choice" data-answer="Coluna que fala" aria-pressed="false">Coluna que fala</button>
-            <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
-          </div>
-          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
-        </section>
-        <!-- 6. Como gostaria de comunicar com a ferramenta (pessoa → IA) -->
-        <section class="conversation-panel" data-conversation-step="5" hidden>
-          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/falar.svg" alt=""><p><span class="emo" aria-hidden="true">🗣️</span> Eu gosto de falar.</p><p>E tu, como gostavas de falar comigo?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que um.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
-          <div class="answer-grid" data-group="talkMode" data-multi="true" data-fixed-order="true">
-            <button type="button" class="answer-choice" data-answer="A falar" aria-pressed="false">A falar</button>
-            <button type="button" class="answer-choice" data-answer="A escrever" aria-pressed="false">A escrever</button>
-            <button type="button" class="answer-choice" data-answer="Carregando em imagens" aria-pressed="false">Carregando em imagens</button>
             <button type="button" class="answer-choice" data-answer="Não sei" aria-pressed="false">Não sei</button>
           </div>
           <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>

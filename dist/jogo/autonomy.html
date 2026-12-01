@@ -15,13 +15,23 @@
       <section class="friend-intro" id="friendIntro">
         <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">👋</span> Olá, eu sou Alex.</p><p><span class="emo" aria-hidden="true">💬</span> Gosto de conversar sobre o meu dia.</p><p>Também quero saber como é o teu.</p><p>Vamos conversar?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a apresentação"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
       </section>
-      <p class="conversation-progress" id="themeProgress" aria-live="polite" hidden>1 de 9</p>
+      <p class="conversation-progress" id="themeProgress" aria-live="polite" hidden>1 de 11</p>
       <div class="conversation-items">
         <section class="conversation-panel" data-conversation-step="0" hidden>
           <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/entretenimento.png" alt=""><p><span class="emo" aria-hidden="true">🍽️</span> Hoje, depois do almoço, escolhi o que queria fazer.</p><p>E tu, também podes escolher uma atividade?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
           <div class="answer-grid agreement-grid" data-group="usual">
             <button type="button" class="answer-choice" data-answer="Também sinto isso" aria-pressed="false">Sim</button>
             <button type="button" class="answer-choice" data-answer="Não sinto isso" aria-pressed="false">Não</button>
+            <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
+          </div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <section class="conversation-panel" data-conversation-step="c1" hidden>
+          <!-- Pergunta de controlo (resposta óbvia: "Não"). Serve para ver se a pessoa tende a dizer "Sim" a tudo. Não conta para as necessidades. -->
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">🌙</span> Ontem eu almocei na lua!</p><p>E tu, também almoças na lua?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="controlMoon" data-keying="controlo">
+            <button type="button" class="answer-choice" data-answer="Sim" aria-pressed="false">Sim</button>
+            <button type="button" class="answer-choice" data-answer="Não" aria-pressed="false">Não</button>
             <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
           </div>
           <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>

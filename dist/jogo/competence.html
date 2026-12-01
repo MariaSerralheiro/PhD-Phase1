@@ -12,7 +12,7 @@
   <main class="game-page">
   <div class="theme-layout conversation-layout">
     <section class="planner-panel theme-content conversation-content">
-      <p class="conversation-progress" id="themeProgress" aria-live="polite">4 de 9</p>
+      <p class="conversation-progress" id="themeProgress" aria-live="polite">5 de 11</p>
       <div class="conversation-items">
         <section class="conversation-panel" data-conversation-step="0" hidden>
           <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><img class="bubble-pic" src="../img/roupa.png" alt=""><p><span class="emo" aria-hidden="true">👕</span> Hoje preparei a roupa que queria vestir.</p><p><span class="emo" aria-hidden="true">✅</span> Consegui lembrar-me do que precisava.</p><p>E tu, também consegues preparar a roupa para te vestires?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
@@ -37,6 +37,16 @@
         <section class="conversation-panel followup" data-conversation-step="11" data-followup-of="timeDifficulty" data-followup-when="Sim" hidden>
           <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">⏰</span> Em que atividades é difícil saber quanto tempo tens?</p><p class="multi-hint"><span class="emo" aria-hidden="true">👆</span> Podes escolher mais do que uma.</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
           <div class="answer-grid" data-group="timeDifficultyWhich" data-multi="true" data-fixed-order="true" data-dynamic="schedule"></div>
+          <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
+        </section>
+        <section class="conversation-panel" data-conversation-step="c2" hidden>
+          <!-- Pergunta de controlo (resposta óbvia: "Não"). Serve para ver se a pessoa tende a dizer "Sim" a tudo. Não conta para as necessidades. -->
+          <div class="friend-line"><span class="friend-avatar" aria-hidden="true"><img src="../img/amigo.svg" alt=""></span><div class="chat-bubble friend-bubble"><strong>Alex</strong><p><span class="emo" aria-hidden="true">🐦</span> Eu consigo voar como um pássaro!</p><p>E tu, também consegues voar?</p><button class="speak-button" type="button" data-speak aria-label="Ouvir a pergunta e as opções"><span aria-hidden="true">🔊</span> Ouvir</button></div></div>
+          <div class="answer-grid agreement-grid" data-group="controlFly" data-keying="controlo">
+            <button type="button" class="answer-choice" data-answer="Sim" aria-pressed="false">Sim</button>
+            <button type="button" class="answer-choice" data-answer="Não" aria-pressed="false">Não</button>
+            <button type="button" class="answer-choice" data-answer="Depende / não sei" aria-pressed="false">Não sei</button>
+          </div>
           <div class="participant-line" data-participant-reply hidden><div class="chat-bubble participant-bubble"><strong>Tu</strong><p></p></div></div>
         </section>
         <section class="conversation-panel" data-conversation-step="2" hidden>

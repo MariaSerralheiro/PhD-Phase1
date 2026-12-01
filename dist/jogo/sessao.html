@@ -58,6 +58,8 @@
           ${V.monitoringMarkup(r)}
           <h3>Conversa com o Alex</h3>
           ${V.alexMarkup(r)}
+          <h3>Fim de semana</h3>
+          ${V.weekendMarkup(r)}
           <h3>Ferramentas e aparelhos</h3>
           ${V.toolsMarkup(r)}
           ${(r.pauses || []).length ? `<p class="note">Pausas: ${r.pauses.map(p => `${esc(p.screen)} (${Math.round(p.seconds / 60) || '<1'} min)`).join(', ')}</p>` : ''}

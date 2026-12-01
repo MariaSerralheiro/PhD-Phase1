@@ -5,6 +5,8 @@
     placements: [], answers: {}, nextId: 1, activePeriodIndex: 0,
     order: { morning:['meal:wake','meal:lunch'], afternoon:[], evening:['meal:dinner','meal:sleep'] }
   });
+  // Versão do jogo: muda esta data sempre que mudares perguntas, para separar as sessões nos dados.
+  const OMT_VERSION = '2026-12-01';
   let state = emptyState();
   let periods = [];
   try { state = { ...state, ...(JSON.parse(sessionStorage.getItem(KEY)) || {}) }; } catch {}
@@ -18,12 +20,12 @@
     try {
       const records = readRecords();
       const old = records.find(record => record.sessionId === state.sessionId) || {};
-      const record = { ...old, sessionId:state.sessionId, startedAt:state.startedAt, updatedAt:new Date().toISOString(),
+      const record = { ...old, sessionId:state.sessionId, version: old.version || OMT_VERSION, startedAt:state.startedAt, updatedAt:new Date().toISOString(),
         schedule: periods.length ? periods.flatMap(period => itemsFor(period.id).map((item,index) => ({ period:period.name, position:index+1, kind:item.kind, name:item.name, duration:item.duration||'', other:item.activityId==='outra', image:item.kind==='meal'?(item.icon?.image||''):(item.image||'') }))) : (old.schedule||[]),
         ...(state.setup ? { participantCode: state.setup.participantCode, setup: state.setup } : {}),
         ...(state.assent ? { assent: state.assent } : {}),
         ...(state.stoppedAt ? { stoppedAt: state.stoppedAt } : {}),
-        answers: JSON.parse(JSON.stringify(state.answers||{})), pauses: JSON.parse(JSON.stringify(state.pauses||[])), answerOrders: JSON.parse(JSON.stringify(state.answerOrders||{})), ...(extra||{}) };
+        answers: JSON.parse(JSON.stringify(state.answers||{})), pauses: JSON.parse(JSON.stringify(state.pauses||[])), answerOrders: JSON.parse(JSON.stringify(state.answerOrders||{})), answerMeta: JSON.parse(JSON.stringify(state.answerMeta||{})), ...(extra||{}) };
       const others = records.filter(item => item.sessionId !== state.sessionId);
       localStorage.setItem(RECORDS_KEY, JSON.stringify([...others, record]));
     } catch {}
@@ -99,6 +101,7 @@
   if (state.answers.monitoring?.activityKey === 'meal:breakfast') state.answers.monitoring.activityKey = 'meal:wake';
   const durations = [...document.querySelectorAll('[data-duration-option]')].map(option => ({
     label: option.textContent.trim(),
+    anchor: option.dataset.anchor || '',
     height: option.dataset.height || '64px'
   }));
   let editingDurationId = '';
@@ -138,7 +141,7 @@
         const isEndAnchor = item.key === 'meal:lunch' || item.key === 'meal:sleep';
         const content = item.kind === 'meal'
           ? `<div class="scheduled-activity fixed${isEndAnchor?' fixed-end':''}">${image}<span class="piece-text">${esc(item.name)}</span></div>`
-          : `<div class="scheduled-activity" style="--activity-height:${esc(durationSetting?.height || '64px')}" draggable="true" data-scheduled="${item.id}"><button type="button" class="scheduled-content" data-edit-duration="${item.id}" aria-expanded="${showDurationPicker}" title="Clica para alterar o tempo"><span class="scheduled-image">${image}</span><span class="piece-text">${esc(item.name)}${item.duration?` · ${esc(item.duration)}`:''}</span></button><button type="button" class="remove-piece" data-remove="${item.id}">${esc(removeActivityLabel())}</button>${showDurationPicker?`<div class="duration-picker"><strong>${esc(durationQuestion())}</strong>${durations.map(duration=>`<button type="button" data-duration="${item.id}" data-value="${esc(duration.label)}">${esc(duration.label)}</button>`).join('')}</div>`:''}</div>`;
+          : `<div class="scheduled-activity" style="--activity-height:${esc(durationSetting?.height || '64px')}" draggable="true" data-scheduled="${item.id}"><button type="button" class="scheduled-content" data-edit-duration="${item.id}" aria-expanded="${showDurationPicker}" title="Clica para alterar o tempo"><span class="scheduled-image">${image}</span><span class="piece-text">${esc(item.name)}${item.duration?` · ${esc(item.duration)}`:''}</span></button><button type="button" class="remove-piece" data-remove="${item.id}">${esc(removeActivityLabel())}</button>${showDurationPicker?`<div class="duration-picker"><strong>${esc(durationQuestion())}</strong>${durations.map(duration=>`<button type="button"${duration.anchor?' class="has-anchor"':''} data-duration="${item.id}" data-value="${esc(duration.label)}" aria-pressed="${String(item.duration===duration.label)}"><span>${esc(duration.label)}</span>${duration.anchor?`<span class="duration-anchor">${esc(duration.anchor)}</span>`:''}</button>`).join('')}</div>`:''}</div>`;
         return slot + content;
     }).join('') + (period.id === 'morning' || period.id === 'evening' ? '' : `<button type="button" class="insert-slot" data-period="${period.id}" data-index="${items.length}"><span aria-hidden="true">＋</span> Pôr aqui</button>`);
     return `<section class="period schedule-period" data-zone="${period.id}" style="--period:${period.color}"><div class="period-items">${pieces}</div></section>`;
@@ -501,8 +504,9 @@
     });
     const firstUnansweredIndex=(start=0)=>conversationPanels.findIndex((panel,index)=>index>=start&&isActive(panel)&&!answerForGroup(panel.querySelector('[data-group]')));
     const isCoreConversation=theme==='autonomy'||theme==='competence';
-    const stepOffset=theme==='competence'?3:0;
-    const totalConversationSteps=isCoreConversation?9:conversationPanels.length;
+    // autonomia: 3 perguntas + 1 de controlo; competência e relações: 6 perguntas + 1 de controlo
+    const stepOffset=theme==='competence'?4:0;
+    const totalConversationSteps=isCoreConversation?11:conversationPanels.length;
     const resumeLastAutonomyItem=theme==='autonomy'&&new URLSearchParams(location.search).get('resume')==='last';
     let conversationIndex=theme==='autonomy'?(resumeLastAutonomyItem?previousActiveIndex(conversationPanels.length-1):-1):theme==='competence'?(firstUnansweredIndex()<0?conversationPanels.length-1:firstUnansweredIndex()):0;
     let speakingButton=null;
@@ -605,6 +609,9 @@
       return order.map(value=>options.find(option=>option.dataset.answer===value));
     };
     let advanceTimer=0;
+    // Tempo de resposta e mudanças de ideia por pergunta: shownAt (apareceu), firstAt/firstAnswer (1.º toque), changes (mudou a resposta / tirou uma opção).
+    const metaFor=group=>{state.answerMeta=state.answerMeta||{};const key=`${answerThemeForGroup(group)}.${group.dataset.group}`;return state.answerMeta[key]=state.answerMeta[key]||{changes:0};};
+    const noteAnswer=(group,value,isChange)=>{const meta=metaFor(group),now=Date.now();if(!meta.firstAt){meta.firstAt=now;meta.firstAnswer=value;meta.responseTimeMs=meta.shownAt?Math.max(0,now-meta.shownAt):null;}else if(isChange)meta.changes=(meta.changes||0)+1;meta.lastAt=now;};
     const renderConversation=()=>{
       if(!conversationPanels.length)return;
       stopSpeaking();
@@ -627,6 +634,7 @@
       const finished=isConversationComplete()&&conversationIndex===conversationPanels.length-1;
       const activePanel=conversationPanels[conversationIndex];
       const activeGroup=activePanel?.querySelector('[data-group]');
+      if(activeGroup){const meta=metaFor(activeGroup);if(!meta.shownAt){meta.shownAt=Date.now();save();}}
       const answerDock=$('conversationAnswerDock');
       const answers=$('conversationAnswers');
       if(answerDock&&answers){
@@ -640,9 +648,10 @@
       $('themeProgress').innerHTML=`${Array.from({length:totalConversationSteps},(_,i)=>`<span class="v2-dot${i<stepNumber-1?' done':i===stepNumber-1?' now':''}"></span>`).join('')}<span class="v2-sr">${stepNumber} de ${totalConversationSteps}</span>`;
       $('back').textContent=conversationIndex>0?'← Resposta anterior':conversationIndex===0?(theme==='autonomy'?'← Apresentação':'← Voltar'):'← Voltar';
       $('continue').textContent=conversationIndex<0?'Vamos!':'Continuar →';
-      const multiReady=isMulti(activeGroup)&&Boolean(answerForGroup(activeGroup));
-      $('continue').hidden=conversationIndex>=0&&!finished&&!multiReady;
-      $('continue').disabled=conversationIndex>=0&&!finished&&!multiReady;
+      // "Continuar" está sempre visível nas perguntas; só fica ativo depois de a pessoa responder.
+      const answeredHere=Boolean(activeGroup)&&Boolean(answerForGroup(activeGroup));
+      $('continue').hidden=false;
+      $('continue').disabled=conversationIndex>=0&&!finished&&!answeredHere;
       if(conversationIndex>=0){
         const thread=document.querySelector('.conversation-items');
         requestAnimationFrame(()=>{if(thread)thread.scrollTop=thread.scrollHeight;});
@@ -690,6 +699,7 @@
           const value=button.dataset.conversationAnswer;
           const exclusive=/não sei|^nada|^nenhum/i.test(value);
           let values=selectedValues(group);
+          noteAnswer(group,value,values.includes(value));
           values=values.includes(value)?values.filter(item=>item!==value):exclusive?[value]:[...values.filter(item=>!/não sei|^nada|^nenhum/i.test(item)),value];
           const order=[...group.querySelectorAll('[data-answer]')].map(option=>option.dataset.answer);
           values.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
@@ -697,6 +707,8 @@
           if(!values.length)delete state.answers[answerTheme][group.dataset.group];
           save(); renderConversation(); return;
         }
+        const previous=state.answers[answerTheme][group.dataset.group]||'';
+        noteAnswer(group,button.dataset.conversationAnswer,Boolean(previous)&&previous!==button.dataset.conversationAnswer);
         state.answers[answerTheme][group.dataset.group]=button.dataset.conversationAnswer;
         group.querySelectorAll('[data-answer]').forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.answer===button.dataset.conversationAnswer)));
         panel.classList.remove('friend-reacts');
@@ -704,17 +716,11 @@
         window.setTimeout(()=>panel.classList.remove('friend-reacts'),480);
         $('conversationAnswers').querySelectorAll('[data-conversation-answer]').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
         save();
-        window.clearTimeout(advanceTimer);
-        advanceTimer=window.setTimeout(()=>{
-          const currentIndex=conversationIndex;
-          let nextIndex=firstUnansweredIndex(currentIndex+1);
-          if(nextIndex<0){const following=nextActiveIndex(currentIndex+1);nextIndex=following>=0?following:firstUnansweredIndex();}
-          conversationIndex=nextIndex<0?conversationPanels.length-1:nextIndex;
-          renderConversation();
-        },700);
+        // Já não avança sozinho: a pessoa vê a resposta, pode mudar de ideia, e carrega em "Continuar".
+        renderConversation();
       };
     }
-    const next={autonomy:'competence.html',competence:'ferramentas.html',relatedness:'ferramentas.html',tools:'concluido.html'}[theme];
+    const next={autonomy:'competence.html',competence:'fimdesemana.html',weekend:'ferramentas.html',relatedness:'ferramentas.html',tools:'concluido.html'}[theme];
     if(conversationPanels.length)renderConversation();
     else {
       const initialCount=requiredGroups.filter(required=>Boolean(saved[required])).length;
@@ -726,8 +732,12 @@
       if(conversationPanels.length){
         if(conversationIndex<0){const nextItem=firstUnansweredIndex();conversationIndex=nextItem<0?conversationPanels.length-1:nextItem;renderConversation();return;}
         const currentGroup=conversationPanels[conversationIndex]?.querySelector('[data-group]');
-        if(isMulti(currentGroup)&&answerForGroup(currentGroup)&&nextActiveIndex(conversationIndex+1)>=0){conversationIndex=nextActiveIndex(conversationIndex+1);renderConversation();return;}
-        if(isConversationComplete()&&conversationIndex===conversationPanels.length-1)go(next);
+        window.clearTimeout(advanceTimer);
+        if(!answerForGroup(currentGroup))return;
+        const following=nextActiveIndex(conversationIndex+1);
+        if(following>=0){conversationIndex=following;renderConversation();return;}
+        if(isConversationComplete())go(next);
+        else{const missing=firstUnansweredIndex();if(missing>=0){conversationIndex=missing;renderConversation();}}
       } else go(next);
     };
     if($('skip'))$('skip').onclick=()=>{stopSpeaking();state.answers[theme]={skipped:true};go(next);};
@@ -737,13 +747,13 @@
       if(conversationPanels.length&&conversationIndex>0){conversationIndex=Math.max(0,previousActiveIndex(conversationIndex-1));renderConversation();return;}
       if(conversationPanels.length&&theme==='autonomy'&&conversationIndex===0){conversationIndex=-1;renderConversation();return;}
       if(conversationPanels.length&&theme==='competence'&&conversationIndex===0){go('autonomy.html?resume=last');return;}
-      go(theme==='autonomy'?'monitorizacao.html':({competence:'autonomy.html',relatedness:'competence.html',tools:'competence.html'}[theme]));
+      go(theme==='autonomy'?'monitorizacao.html':({competence:'autonomy.html',relatedness:'competence.html',weekend:'competence.html',tools:'fimdesemana.html'}[theme]));
     };
   }
   function reviewPage() {
     $('reviewSchedule').innerHTML=summaryMarkup();
-    const names={monitoring:'Ajuste perante um imprevisto',autonomy:'Autonomia',competence:'Competência',relatedness:'Relações e planos com outras pessoas',tools:'Ferramentas'};
-    const itemNames={autonomy:{usual:'Atividades que escolho',timing:'Quando faço',preferred:'Mais escolhas'},competence:{usual:'Consigo fazer',support:'Ajuda que tenho',preferred:'Ajuda que me seria útil'},relatedness:{company:'Atividades com outras pessoas',sharedPlanning:'Combinar a hora',takingPart:'Participar na decisão',usual:'Ajuda que recebo',preferred:'Apoio que prefiro'},tools:{usual:'O que uso',preferred:'O que gostava de usar'}};
+    const names={monitoring:'Ajuste perante um imprevisto',autonomy:'Autonomia',competence:'Competência',relatedness:'Relações e planos com outras pessoas',weekend:'Fim de semana',tools:'Ferramentas'};
+    const itemNames={autonomy:{usual:'Atividades que escolho',timing:'Quando faço',preferred:'Mais escolhas'},competence:{usual:'Consigo fazer',support:'Ajuda que tenho',preferred:'Ajuda que me seria útil'},relatedness:{company:'Atividades com outras pessoas',sharedPlanning:'Combinar a hora',takingPart:'Participar na decisão',usual:'Ajuda que recebo',preferred:'Apoio que prefiro'},weekend:{different:'O fim de semana é diferente',activities:'O que faço ao fim de semana',whoChooses:'Quem escolhe ao fim de semana'},tools:{timeGivers:'Quem me avisa que está na hora',usual:'O que uso',preferred:'O que gostava de usar'}};
     $('reviewAnswers').innerHTML=Object.entries(state.answers).map(([theme,answers])=>{
       const response=answers.skipped?'Tema passado':theme==='monitoring'&&Array.isArray(answers.responses)
         ? answers.responses.map(item=>`${esc(item.activity)}: ${esc(item.label || '—')}`).join(' · ')
@@ -811,7 +821,7 @@
     };
   }
   // Botão "Pausa" sempre visível. O profissional decide quando fazer pausa; volta-se ao mesmo sítio.
-  const PAUSE_PAGES={horario:'horario','day-summary':'rever o dia',monitoring:'imprevisto',theme:document.body.dataset.theme==='tools'?'ferramentas':'conversa com o Alex'};
+  const PAUSE_PAGES={horario:'horario','day-summary':'rever o dia',monitoring:'imprevisto',theme:document.body.dataset.theme==='tools'?'ferramentas':document.body.dataset.theme==='weekend'?'fim de semana':'conversa com o Alex'};
   if(PAUSE_PAGES[page]){
     const pauseButton=document.createElement('button');
     pauseButton.type='button'; pauseButton.className='pause-fab';
